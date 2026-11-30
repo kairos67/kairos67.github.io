@@ -1,0 +1,19 @@
+{
+  "name": "나도성경일독 (me2Bible)",
+  "short_name": "나도성경일독",
+  "description": "1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF3E0",
+  "theme_color": "#7A4B1F",
+  "icons": [
+    {
+      "src": "../assets/app_icon_512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
