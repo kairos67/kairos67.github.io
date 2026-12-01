@@ -1243,9 +1243,12 @@ async function bootstrap() {
 
   document.getElementById('btn-help').addEventListener('click', showHelpSheet);
   document.getElementById('btn-share-app').addEventListener('click', () => {
-    const msg = `나도성경일독 앱을 추천합니다! https://kairos67.github.io/app/`;
+    const msg =
+      '나도성경일독 (me2Bible 2.0) 앱을 추천합니다!\n' +
+      '"이와 같이 우리 많은 사람이 그리스도 안에서 한 몸이 되어 서로 지체가 되었느니라" (롬 12:5)\n\n' +
+      '📥 다운로드 및 아이폰/웹 안내:\nhttps://kairos67.github.io/';
     if (navigator.share) {
-      navigator.share({ title: '나도성경일독 (me2Bible)', text: msg, url: 'https://kairos67.github.io/app/' }).catch(() => {});
+      navigator.share({ title: '나도성경일독 (me2Bible)', text: msg, url: 'https://kairos67.github.io/' }).catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(msg);
       showToast('추천 링크가 복사되었습니다.');
