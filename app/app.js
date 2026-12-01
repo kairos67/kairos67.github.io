@@ -186,7 +186,7 @@ function stopSpeech() {
   state.speaking = false;
 }
 
-function speakText(text, lang = 'ko-KR') {
+function speakText(text, lang = 'ko-KR', onFinished = null) {
   if (!('speechSynthesis' in window)) {
     showToast('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.');
     return;
@@ -196,8 +196,12 @@ function speakText(text, lang = 'ko-KR') {
   utter.lang = lang;
   utter.rate = 1.0;
   utter.onend = () => {
+    const wasSpeaking = state.speaking;
     state.speaking = false;
     render();
+    if (wasSpeaking && typeof onFinished === 'function') {
+      onFinished();
+    }
   };
   state.speaking = true;
   window.speechSynthesis.speak(utter);
@@ -271,6 +275,43 @@ function parseVerseCode(code) {
   const chapter = Math.floor(rem / 1000);
   const verse = rem % 1000;
   return { bookNo, chapter, verse };
+}
+
+function computeTodayEndChapter(daySeq) {
+  const day = state.planMap.get(daySeq);
+  if (!day || day.isBufferDay || !day.startVerseCode) return null;
+  for (let seq = daySeq + 1; seq <= 364; seq++) {
+    const next = state.planMap.get(seq);
+    if (!next || next.isBufferDay || !next.startVerseCode) continue;
+    const p = parseVerseCode(next.startVerseCode);
+    if (p.chapter > 1) return { bookNo: p.bookNo, chapter: p.chapter - 1 };
+    if (p.bookNo > 1) {
+      const prevBook = state.meta.books.find((b) => b.bookNo === p.bookNo - 1);
+      if (prevBook) return { bookNo: prevBook.bookNo, chapter: prevBook.chapterCount };
+    }
+    break;
+  }
+  return { bookNo: 66, chapter: 22 };
+}
+
+function promptTtsReadingComplete(day) {
+  const roundNo = state.user.currentRound;
+  if (getDayProgress(roundNo, day.daySeq).done) return;
+  openModal(`
+    <h2 class="card-title">🎉 오늘 말씀 듣기 완료!</h2>
+    <p>${day.weekNo}주차 ${esc(day.weekdayLabel)} (${esc(day.title)}) 본문 듣기를 마치셨습니다.<br/>오늘 말씀 완독 스탬프를 찍을까요?</p>
+    <div class="row-between" style="margin-top:16px">
+      <button class="btn" id="tts-done-no">아니오</button>
+      <button class="btn btn-primary" id="tts-done-yes">완독 스탬프 찍기</button>
+    </div>
+  `);
+  document.getElementById('tts-done-no').onclick = closeModal;
+  document.getElementById('tts-done-yes').onclick = () => {
+    setDayProgress(roundNo, day.daySeq, { done: true });
+    closeModal();
+    showToast('수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊');
+    render();
+  };
 }
 
 async function fetchBook(versionId, bookNo) {
@@ -743,7 +784,13 @@ async function renderBibleReader(container) {
     const vMeta = versions.find((v) => v.versionId === primary);
     const fullText = sortedVerses.map((vNo) => byVerse.get(vNo)[primary] || '').join(' ');
     const langMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', he: 'he-IL' };
-    speakText(fullText, langMap[vMeta?.language] || 'ko-KR');
+    const todayDay = state.planMap.get(state.daySeq);
+    const todayEnd = computeTodayEndChapter(state.daySeq);
+    speakText(fullText, langMap[vMeta?.language] || 'ko-KR', () => {
+      if (todayDay && todayEnd && book.bookNo === todayEnd.bookNo && chapter === todayEnd.chapter) {
+        promptTtsReadingComplete(todayDay);
+      }
+    });
   };
 
   const versesBox = document.getElementById('verses-box');
