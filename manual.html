@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나도성경일독 (me2Bible 2.0) 사용자 매뉴얼</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 24px 16px 56px;
+      background: #faf3e0;
+      color: #2c2116;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.72;
+    }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fffdf8;
+      border: 1px solid #e4d4b7;
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    h1 {
+      margin-top: 0;
+      color: #7a4b1f;
+      border-bottom: 2px solid #e4d4b7;
+      padding-bottom: 12px;
+      font-size: 1.55rem;
+    }
+    h2 {
+      margin-top: 32px;
+      color: #7a4b1f;
+      font-size: 1.2rem;
+    }
+    .shot {
+      display: block;
+      max-width: 340px;
+      width: 100%;
+      height: auto;
+      margin: 16px auto;
+      border-radius: 14px;
+      border: 1px solid #d9c7a7;
+    }
+    .box {
+      background: #f6ebd4;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 14px 0;
+    }
+    a { color: #7a4b1f; }
+    footer {
+      margin-top: 36px;
+      padding-top: 14px;
+      border-top: 1px solid #e4d4b7;
+      font-size: 0.86rem;
+      color: #6e5b47;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>나도성경일독 (me2Bible 2.0) 사용자 매뉴얼</h1>
+    <p>
+      <strong>1년 1독을 가장 꾸준히 완주하는 5+2 통독 동반자</strong><br />
+      버전: v2.0.0 | Android: <a href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible">Google Play</a> |
+      iPhone / 웹: <a href="https://kairos67.github.io/app/">웹 앱 열기</a>
+    </p>
+
+    <h2>1. 앱 소개 및 5+2 통독 리듬</h2>
+    <div class="box">
+      기독교인이라면 누구나 성경을 처음부터 끝까지 통독하고 싶어 하지만, 창세기에서 시작해 레위기쯤에 이르면 배경 이해가 어려워 중도에 멈추기 쉽습니다.
+      <strong>나도성경일독 (me2Bible 2.0)</strong>은 지치지 않고 1년 1독을 완주할 수 있도록 <strong>5+2 리듬</strong>으로 설계되었습니다.
+    </div>
+    <ul>
+      <li><strong>월~금 (5일):</strong> 매일 배정된 분량을 <strong>[개관] → [본문 읽기] → [묵상 질문 Q1~Q4]</strong> 순서로 통독합니다.</li>
+      <li><strong>토요일 (보충):</strong> 주중에 놓친 분량이 있다면 토요일에 보충합니다.</li>
+      <li><strong>주일 (예배 &amp; 묵상):</strong> 주일에는 공동체 예배에 집중하고, 사도신경·주기도문·십계명·니케아신조를 묵상합니다.</li>
+      <li><strong>안식일 스트릭 보호:</strong> 평일 통독을 이어가면 연속 스트릭(🔥 연속 N일)이 쌓이며, <strong>토·일요일은 쉬더라도 연속 기록이 끊기지 않습니다.</strong></li>
+    </ul>
+
+    <h2>2. 투데이 탭 — 오늘의 개관 · 묵상 · 완독 체크</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/01_today.png" alt="나도성경일독 투데이 탭 화면" />
+    <ol>
+      <li><strong>1일차 시작하기:</strong> 처음 시작할 때 상단 안내 카드의 <strong>[1일차 시작]</strong> 버튼을 누르면 오늘 날짜가 시작일로 기록되어 매일 오늘의 진도로 자동 안내됩니다.</li>
+      <li><strong>요일 스트립 &amp; 이전일/다음일:</strong> 상단 카드에서 이번 주 월~일 진행률(%)과 연속 일수를 한눈에 확인하고, 좌우 스와이프 또는 <code>&lt; 이전일</code> / <code>다음일 &gt;</code> 버튼으로 날짜를 이동할 수 있습니다.</li>
+      <li><strong>오늘의 성경 개관:</strong> 본문을 읽기 전, 해당 본문의 시대적 배경과 핵심 흐름을 요약해 줍니다. 우측 스피커 아이콘을 누르면 개관 설명을 음성(TTS)으로 들을 수 있습니다.</li>
+      <li><strong>묵상 워크북 (Q1~Q4) &amp; 자유 메모:</strong> 말씀을 읽은 뒤 4가지 핵심 질문에 짧은 묵상을 적고 <strong>[오늘 말씀 완독 스탬프 찍기]</strong>를 누르면 완료 처리됩니다.</li>
+      <li><strong>주일 빠른 실행:</strong> 주일(일요일) 화면에서는 샬롬 카드 아래에 <strong>사도신경 · 주기도문 · 십계명 · 니케아신조</strong> 바로가기 버튼이 자동으로 표시됩니다.</li>
+    </ol>
+
+    <h2>3. 52주표 탭 — 연간 통독 잔디 · 회독 관리</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/02_reading_plan.png" alt="나도성경일독 52주표 탭 화면" />
+    <ol>
+      <li><strong>회독 전환 &amp; 새 회독 시작 (제N독):</strong> 좌측 상단 드롭다운으로 이전 회독 기록을 언제든 다시 열람할 수 있고, 우측 <code>⊕</code> 버튼으로 새 회독을 시작할 수 있습니다. (실수로 넘겼다면 <code>↩</code> 버튼으로 바로 돌아갑니다.)</li>
+      <li><strong>연간 통독 잔디:</strong> 52주 × 7일 = 364일 전체 완주 현황을 잔디 그리드로 시각화합니다.</li>
+      <li><strong>미완료 주차만 보기:</strong> <strong>[미완료 주차만]</strong> 필터 칩을 켜면 아직 다 읽지 못한 주차만 모아 빠르게 보충할 수 있습니다.</li>
+      <li><strong>주차 카드 터치:</strong> 원하는 주차를 터치하면 해당 주의 월~일 목록이 열리며, 날짜를 눌러 투데이 탭으로 바로 이동합니다.</li>
+    </ol>
+
+    <h2>4. 성경본문 탭 — 5개 역본 대조 · 검색 · TTS 듣기</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/03_bible_reader.png" alt="나도성경일독 성경본문 대조 화면" />
+    <ul>
+      <li><strong>내장 역본 5종 (오프라인):</strong> 개역한글(1961) · WEB · KJV · 히브리어 원전(WLC) · 일본어 구어역(口語訳 1955)</li>
+      <li><strong>역본 다중 대조:</strong> 상단 역본 칩을 1개 이상 선택하면 한 절 아래에 선택한 역본들이 나란히 표시됩니다.</li>
+      <li><strong>성경/장 빠른 이동:</strong> 좌측 상단 <code>책 이름/장 ▾</code> 버튼을 누르면 구약·신약 66권 선택 창이 열립니다.</li>
+      <li><strong>통합 검색(🔍) &amp; 연속 듣기(🔊):</strong> 단어나 구절을 빠르게 검색하고, 스피커 아이콘을 누르면 다음 장까지 이어지는 자동 스크롤 연속 낭독(TTS)을 들을 수 있습니다.</li>
+    </ul>
+
+    <h2>5. 형광펜 · 한줄 메모 · 관주 · 말씀 카드 공유</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/04_bible_verse_sheet.png" alt="성경 구절 터치 시트" />
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/05_share_card.png" alt="말씀 카드 공유 화면" />
+    <ol>
+      <li><strong>4색 형광펜 &amp; 한줄 메모:</strong> 성경 구절을 터치해 노랑·초록·파랑·분홍 4가지 색상으로 형광펜을 칠하고 한줄 메모를 저장할 수 있습니다.</li>
+      <li><strong>관련 관주 말씀:</strong> 해당 구절과 연결된 관주 구절(총 31,619건 수록)을 확인하고, 터치 한 번으로 해당 성경 장으로 바로 이동할 수 있습니다.</li>
+      <li><strong>말씀 카드 공유:</strong> 파피루스 / 모던 화이트 / 나이트 골드 3가지 디자인의 말씀 이미지 카드를 만들어 카카오톡·SNS로 공유할 수 있습니다.</li>
+    </ol>
+
+    <h2>6. 신앙고백 — 초대교회 4대 고백 수록</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/06_confession.png" alt="신앙고백 화면" />
+    <ul>
+      <li><strong>수록 항목:</strong> 사도신경 · 주기도문 · 십계명 · 니케아 신조(니케아-콘스탄티노플 신조)</li>
+      <li><strong>열 수 있는 곳:</strong> ① 내서재·설정 &gt; 신앙고백 ② 주일 투데이 샬롬 카드 하단 ③ 성경본문 책/장 선택 창 상단 부록</li>
+    </ul>
+
+    <h2>7. 내서재 · 설정 — 테마 · 글꼴 · PDF 출판 · 아이폰 설치</h2>
+    <img class="shot" src="https://kairos67.github.io/assets/screenshots/07_settings.png" alt="내서재 및 설정 화면" />
+    <ul>
+      <li><strong>묵상노트 &amp; PDF 출판:</strong> 그동안 기록한 Q1~Q4 답변과 메모를 모아 한 권의 PDF 일지로 출판/공유할 수 있습니다.</li>
+      <li><strong>테마 &amp; 이중 글꼴 크기:</strong> 파피루스 / 라이트 / 다크(OLED) 3종 테마와 본문/개관 글꼴 크기를 각각 조절할 수 있습니다.</li>
+      <li><strong>아이폰(iPhone/iPad) 설치 방법:</strong> Safari로 <a href="https://kairos67.github.io/app/">https://kairos67.github.io/app/</a> 접속 → 하단 <strong>공유(↑)</strong> → <strong>[홈 화면에 추가]</strong>를 누르면 일반 앱처럼 전체 화면으로 사용할 수 있습니다.</li>
+    </ul>
+
+    <footer>
+      개발자 블로그: <a href="https://blog.naver.com/kairosys">blog.naver.com/kairosys</a> · 문의: kairosys@gmail.com<br />
+      © 2026 Kairos J. (Kairosys). All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>
