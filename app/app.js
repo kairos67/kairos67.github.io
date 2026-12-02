@@ -114,6 +114,8 @@ const state = {
   onlyIncomplete: false,
   showHeatmap: true,
   speaking: false,
+  speechToken: 0,
+  speechPauseTimer: null,
   user: loadUserState(),
 };
 
@@ -180,10 +182,36 @@ function applyTheme() {
 }
 
 function stopSpeech() {
+  state.speechToken += 1;
+  if (state.speechPauseTimer) {
+    clearTimeout(state.speechPauseTimer);
+    state.speechPauseTimer = null;
+  }
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
   state.speaking = false;
+}
+
+// Pick a natural-sounding voice for the target language when available.
+function pickBestVoice(lang) {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const prefix = String(lang || 'ko-KR').slice(0, 2).toLowerCase();
+  const candidates = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
+  if (candidates.length === 0) return null;
+  const preferredKeywords = ['google', 'yuna', 'sora', 'natural', 'enhanced', 'neural'];
+  const scoreVoice = (v) => {
+    const name = String(v.name || '').toLowerCase();
+    let score = 0;
+    for (const kw of preferredKeywords) {
+      if (name.includes(kw)) score += 2;
+    }
+    if (!v.localService) score += 1;
+    return score;
+  };
+  candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
+  return candidates[0];
 }
 
 function speakText(text, lang = 'ko-KR', onFinished = null) {
@@ -192,10 +220,15 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
     return;
   }
   stopSpeech();
+  const token = state.speechToken;
   const utter = new SpeechSynthesisUtterance(text);
   utter.lang = lang;
-  utter.rate = 1.0;
+  const bestVoice = pickBestVoice(lang);
+  if (bestVoice) utter.voice = bestVoice;
+  utter.rate = 0.92;
+  utter.pitch = 0.98;
   utter.onend = () => {
+    if (token !== state.speechToken) return;
     const wasSpeaking = state.speaking;
     state.speaking = false;
     render();
@@ -206,6 +239,62 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   state.speaking = true;
   window.speechSynthesis.speak(utter);
   render();
+}
+
+// Speak verses one by one with a 600ms breathing pause between verses.
+function speakVersesSequentially(verseTexts, lang = 'ko-KR', onFinished = null) {
+  if (!('speechSynthesis' in window)) {
+    showToast('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.');
+    return;
+  }
+  const items = (verseTexts || []).map((t) => String(t || '').trim()).filter(Boolean);
+  if (items.length === 0) return;
+
+  stopSpeech();
+  const token = state.speechToken;
+  const bestVoice = pickBestVoice(lang);
+  state.speaking = true;
+  render();
+
+  let index = 0;
+  const speakNext = () => {
+    if (token !== state.speechToken) return;
+    if (index >= items.length) {
+      state.speaking = false;
+      render();
+      if (typeof onFinished === 'function') {
+        onFinished();
+      }
+      return;
+    }
+
+    const utter = new SpeechSynthesisUtterance(items[index]);
+    utter.lang = lang;
+    if (bestVoice) utter.voice = bestVoice;
+    utter.rate = 0.92;
+    utter.pitch = 0.98;
+    utter.onend = () => {
+      if (token !== state.speechToken) return;
+      index += 1;
+      if (index >= items.length) {
+        state.speaking = false;
+        render();
+        if (typeof onFinished === 'function') {
+          onFinished();
+        }
+        return;
+      }
+      state.speechPauseTimer = setTimeout(speakNext, 600);
+    };
+    utter.onerror = () => {
+      if (token !== state.speechToken) return;
+      state.speaking = false;
+      render();
+    };
+    window.speechSynthesis.speak(utter);
+  };
+
+  speakNext();
 }
 
 function getDayProgress(roundNo, daySeq) {
@@ -782,11 +871,11 @@ async function renderBibleReader(container) {
     }
     const primary = active[0];
     const vMeta = versions.find((v) => v.versionId === primary);
-    const fullText = sortedVerses.map((vNo) => byVerse.get(vNo)[primary] || '').join(' ');
+    const verseTexts = sortedVerses.map((vNo) => byVerse.get(vNo)[primary] || '');
     const langMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', he: 'he-IL' };
     const todayDay = state.planMap.get(state.daySeq);
     const todayEnd = computeTodayEndChapter(state.daySeq);
-    speakText(fullText, langMap[vMeta?.language] || 'ko-KR', () => {
+    speakVersesSequentially(verseTexts, langMap[vMeta?.language] || 'ko-KR', () => {
       if (todayDay && todayEnd && book.bookNo === todayEnd.bookNo && chapter === todayEnd.chapter) {
         promptTtsReadingComplete(todayDay);
       }
