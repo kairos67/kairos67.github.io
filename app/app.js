@@ -1191,7 +1191,7 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
   const targets = xrefsMap[String(verseCode)] || [];
 
   const colorDots = HIGHLIGHT_COLORS.map(
-    (c) => `<button class="hl-dot ${pickedColor === c.hex ? 'active' : ''}" style="background:${c.hex}" data-hl="${c.hex}" title="${c.label}"></button>`,
+    (c) => `<button class="hl-dot ${pickedColor === c.hex ? 'active' : ''}" style="background:${c.hex}" data-hl="${c.hex}" title="${isEnglish() ? c.labelEn : c.label}"></button>`,
   ).join('');
 
   const xrefHtml = targets.length
@@ -1199,26 +1199,26 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
         .map((tCode) => {
           const p = parseVerseCode(tCode);
           const tb = state.meta.books.find((b) => b.bookNo === p.bookNo);
-          return `<button class="chip" data-jump="${tCode}">${esc(tb?.nameKo || p.bookNo)} ${p.chapter}:${p.verse}</button>`;
+          return `<button class="chip" data-jump="${tCode}">${esc(bookName(tb) || p.bookNo)} ${p.chapter}:${p.verse}</button>`;
         })
         .join('')
-    : '<span class="muted">연결된 관주 구절이 없습니다.</span>';
+    : `<span class="muted">${tr('연결된 관주 구절이 없습니다.', 'No cross-references found for this verse.')}</span>`;
 
   openModal(`
-    <h2 class="card-title">${esc(book.nameKo)} ${chapter}:${vNo}</h2>
+    <h2 class="card-title">${esc(bookName(book))} ${chapter}:${vNo}</h2>
     <p style="margin-top:0">${esc(text)}</p>
-    <div style="font-weight:700;font-size:0.85rem">형광펜 색상</div>
+    <div style="font-weight:700;font-size:0.85rem">${tr('형광펜 색상', 'Highlight Color')}</div>
     <div class="hl-colors">
       ${colorDots}
-      <button class="btn btn-sm" id="btn-hl-clear">지우기</button>
+      <button class="btn btn-sm" id="btn-hl-clear">${tr('지우기', 'Clear')}</button>
     </div>
-    <input type="text" id="inp-hl-note" value="${esc(existing.note)}" placeholder="구절 한줄 메모..." />
+    <input type="text" id="inp-hl-note" value="${esc(existing.note)}" placeholder="${tr('구절 한줄 메모...', 'Add a quick note...')}" />
     <div class="row-between" style="margin-top:10px">
-      <button class="btn btn-sm" id="btn-share-verse">말씀 공유</button>
-      <button class="btn btn-primary btn-sm" id="btn-save-hl">저장</button>
+      <button class="btn btn-sm" id="btn-share-verse">${tr('말씀 공유', 'Share Verse')}</button>
+      <button class="btn btn-primary btn-sm" id="btn-save-hl">${tr('저장', 'Save')}</button>
     </div>
     <div class="divider"></div>
-    <div class="card-title">🔗 관련 관주 말씀 (${targets.length}건)</div>
+    <div class="card-title">${isEnglish() ? `🔗 Cross-References (${targets.length})` : `🔗 관련 관주 말씀 (${targets.length}건)`}</div>
     <div class="row-wrap">${xrefHtml}</div>
   `);
 
@@ -1252,17 +1252,17 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
     }
     saveUserState();
     closeModal();
-    showToast('형광펜 및 메모가 저장되었습니다.');
+    showToast(tr('형광펜 및 메모가 저장되었습니다.', 'Highlight and note saved.'));
     render();
   };
 
   document.getElementById('btn-share-verse').onclick = () => {
-    const shareMsg = `${text}\n- ${book.nameKo} ${chapter}:${vNo} (나도성경일독)`;
+    const shareMsg = `${text}\n- ${bookName(book)} ${chapter}:${vNo} (${tr('나도성경일독', 'me2Bible')})\nhttps://kairos67.github.io/`;
     if (navigator.share) {
       navigator.share({ text: shareMsg }).catch(() => {});
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(shareMsg);
-      showToast('구절이 클립보드에 복사되었습니다.');
+      showToast(tr('구절이 클립보드에 복사되었습니다.', 'Verse copied to clipboard.'));
     }
   };
 
