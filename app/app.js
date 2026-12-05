@@ -86,11 +86,104 @@ const CONFESSIONS = [
   },
 ];
 
+const CONFESSIONS_EN = [
+  {
+    key: "Apostles'",
+    title: "Apostles' Creed",
+    ref: 'Historic Ecumenical Creed',
+    body:
+      'I believe in God, the Father Almighty,\n' +
+      'Creator of heaven and earth,\n' +
+      'and in Jesus Christ, His only Son, our Lord,\n' +
+      'who was conceived by the Holy Spirit,\n' +
+      'born of the Virgin Mary,\n' +
+      'suffered under Pontius Pilate,\n' +
+      'was crucified, died and was buried;\n' +
+      'He descended into hell;\n' +
+      'on the third day He rose again from the dead;\n' +
+      'He ascended into heaven,\n' +
+      'and is seated at the right hand of God the Father Almighty;\n' +
+      'from there He will come to judge the living and the dead.\n\n' +
+      'I believe in the Holy Spirit,\n' +
+      'the holy catholic Church,\n' +
+      'the communion of saints,\n' +
+      'the forgiveness of sins,\n' +
+      'the resurrection of the body,\n' +
+      'and life everlasting. Amen.',
+  },
+  {
+    key: "Lord's",
+    title: "The Lord's Prayer",
+    ref: 'Matthew 6:9-13 (WEB)',
+    body:
+      'Our Father in heaven,\n' +
+      'may your name be kept holy.\n' +
+      'Let your Kingdom come.\n' +
+      'Let your will be done on earth as it is in heaven.\n\n' +
+      'Give us today our daily bread.\n' +
+      'Forgive us our debts,\n' +
+      'as we also forgive our debtors.\n' +
+      'Bring us not into temptation,\n' +
+      'but deliver us from the evil one.\n\n' +
+      'For yours is the Kingdom, the power,\n' +
+      'and the glory forever. Amen.',
+  },
+  {
+    key: '10 Cmd',
+    title: 'The Ten Commandments',
+    ref: 'Exodus 20:3-17 (WEB)',
+    body:
+      '1. You shall have no other gods before me.\n\n' +
+      '2. You shall not make for yourselves an idol, nor any image of anything that is in the heavens above, ' +
+      'or that is in the earth beneath, or that is in the water under the earth: ' +
+      'you shall not bow yourself down to them, nor serve them.\n\n' +
+      '3. You shall not take the name of Yahweh your God in vain.\n\n' +
+      '4. Remember the Sabbath day, to keep it holy.\n\n' +
+      '5. Honor your father and your mother.\n\n' +
+      '6. You shall not murder.\n\n' +
+      '7. You shall not commit adultery.\n\n' +
+      '8. You shall not steal.\n\n' +
+      '9. You shall not give false testimony against your neighbor.\n\n' +
+      "10. You shall not covet anything that is your neighbor's.",
+  },
+  {
+    key: 'Nicene',
+    title: 'The Nicene Creed',
+    ref: 'Niceno-Constantinopolitan Creed (325/381)',
+    body:
+      'I believe in one God, the Father Almighty,\n' +
+      'Maker of heaven and earth,\n' +
+      'and of all things visible and invisible.\n\n' +
+      'And in one Lord Jesus Christ, the only-begotten Son of God,\n' +
+      'begotten of the Father before all worlds,\n' +
+      'God of God, Light of Light, very God of very God,\n' +
+      'begotten, not made, being of one substance with the Father;\n' +
+      'by whom all things were made;\n\n' +
+      'who for us men and for our salvation came down from heaven,\n' +
+      'and was incarnate by the Holy Spirit of the Virgin Mary,\n' +
+      'and was made man;\n' +
+      'and was crucified also for us under Pontius Pilate;\n' +
+      'He suffered and was buried;\n' +
+      'and the third day He rose again according to the Scriptures;\n' +
+      'and ascended into heaven, and sits on the right hand of the Father;\n' +
+      'and He shall come again, with glory, to judge the quick and the dead;\n' +
+      'whose kingdom shall have no end.\n\n' +
+      'And I believe in the Holy Ghost, the Lord and Giver of life,\n' +
+      'who proceeds from the Father and the Son;\n' +
+      'who with the Father and the Son together is worshiped and glorified;\n' +
+      'who spoke by the prophets.\n\n' +
+      'And I believe in one holy catholic and apostolic Church;\n' +
+      'I acknowledge one baptism for the remission of sins;\n' +
+      'and I look for the resurrection of the dead,\n' +
+      'and the life of the world to come. Amen.',
+  },
+];
+
 const HIGHLIGHT_COLORS = [
-  { hex: '#FEF08A', darkHex: '#71651C', label: '노랑' },
-  { hex: '#BBF7D0', darkHex: '#1F5C35', label: '초록' },
-  { hex: '#BFDBFE', darkHex: '#1E467A', label: '파랑' },
-  { hex: '#FBCFE8', darkHex: '#70294E', label: '분홍' },
+  { hex: '#FEF08A', darkHex: '#71651C', label: '노랑', labelEn: 'Yellow' },
+  { hex: '#BBF7D0', darkHex: '#1F5C35', label: '초록', labelEn: 'Green' },
+  { hex: '#BFDBFE', darkHex: '#1E467A', label: '파랑', labelEn: 'Blue' },
+  { hex: '#FBCFE8', darkHex: '#70294E', label: '분홍', labelEn: 'Pink' },
 ];
 
 const TAB_TITLES = [
@@ -99,6 +192,50 @@ const TAB_TITLES = [
   '성경 본문 대조',
   '내서재 · 설정',
 ];
+
+const TAB_TITLES_EN = [
+  'me2Bible · Today',
+  '52-Week Bible Plan',
+  'Bible Reader',
+  'Library & Settings',
+];
+
+const NAV_LABELS_KO = ['투데이', '52주표', '성경본문', '내서재·설정'];
+const NAV_LABELS_EN = ['Today', '52-Week', 'Bible', 'Library'];
+
+function isEnglish() {
+  const mode = state.user?.lang || 'auto';
+  if (mode === 'en') return true;
+  if (mode === 'ko') return false;
+  const sysLang = (navigator.language || 'ko').toLowerCase();
+  return !sysLang.startsWith('ko');
+}
+
+function tr(ko, en) {
+  return isEnglish() ? en : ko;
+}
+
+function getConfessions() {
+  return isEnglish() ? CONFESSIONS_EN : CONFESSIONS;
+}
+
+function bookName(book) {
+  if (!book) return '';
+  return isEnglish() ? (book.nameEn || book.nameKo) : book.nameKo;
+}
+
+function weekdayShort(weekdayNo) {
+  const ko = ['', '월', '화', '수', '목', '금', '토', '일'];
+  const en = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const list = isEnglish() ? en : ko;
+  return list[weekdayNo] || '';
+}
+
+function scrollToTop() {
+  const main = document.getElementById('main-content');
+  if (main) main.scrollTop = 0;
+  window.scrollTo(0, 0);
+}
 
 const state = {
   meta: null,
@@ -120,7 +257,9 @@ const state = {
 };
 
 function loadUserState() {
+  const sysEn = !(navigator.language || 'ko').toLowerCase().startsWith('ko');
   const fallback = {
+    lang: 'auto',
     theme: 'papyrus',
     bodyFontSize: 17,
     overviewFontSize: 15,
@@ -129,7 +268,8 @@ function loadUserState() {
     startDate: null,
     readerBookNo: 1,
     readerChapter: 1,
-    activeVersions: ['krv'],
+    activeVersions: sysEn ? ['web'] : ['krv'],
+    hasCustomVersions: false,
     progress: {}, // key: `${roundNo}:${daySeq}` -> { done, ans1..4, memo }
     highlights: {}, // key: `${verseCode}` -> { color, note, bookNo, chapter, verse }
   };
@@ -242,15 +382,18 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
 }
 
 // Speak verses one by one with a 600ms breathing pause between verses.
-function speakVersesSequentially(verseTexts, lang = 'ko-KR', onFinished = null) {
+function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) {
   if (!('speechSynthesis' in window)) {
-    showToast('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.');
+    showToast(tr('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.', 'Speech synthesis is not supported on this browser.'));
     return;
   }
-  const items = (verseTexts || []).map((t) => String(t || '').trim()).filter(Boolean);
+  const items = (verseItems || [])
+    .map((item) => (typeof item === 'string' ? { verseNo: null, text: item } : item))
+    .filter((item) => String(item.text || '').trim().length > 0);
   if (items.length === 0) return;
 
   stopSpeech();
+  scrollToTop();
   const token = state.speechToken;
   const bestVoice = pickBestVoice(lang);
   state.speaking = true;
@@ -268,7 +411,15 @@ function speakVersesSequentially(verseTexts, lang = 'ko-KR', onFinished = null) 
       return;
     }
 
-    const utter = new SpeechSynthesisUtterance(items[index]);
+    const current = items[index];
+    if (current.verseNo != null) {
+      const card = document.querySelector(`.verse-card[data-vno="${current.verseNo}"]`);
+      if (card) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    const utter = new SpeechSynthesisUtterance(current.text);
     utter.lang = lang;
     if (bestVoice) utter.voice = bestVoice;
     utter.rate = 0.92;
@@ -387,18 +538,22 @@ function promptTtsReadingComplete(day) {
   const roundNo = state.user.currentRound;
   if (getDayProgress(roundNo, day.daySeq).done) return;
   openModal(`
-    <h2 class="card-title">🎉 오늘 말씀 듣기 완료!</h2>
-    <p>${day.weekNo}주차 ${esc(day.weekdayLabel)} (${esc(day.title)}) 본문 듣기를 마치셨습니다.<br/>오늘 말씀 완독 스탬프를 찍을까요?</p>
+    <h2 class="card-title">${tr('🎉 오늘 말씀 듣기 완료!', '🎉 Audio Reading Complete!')}</h2>
+    <p>${
+      isEnglish()
+        ? `You finished listening to Week ${day.weekNo} ${weekdayShort(day.weekdayNo)} (${esc(day.title)}).<br/>Stamp today's reading as complete?`
+        : `${day.weekNo}주차 ${esc(day.weekdayLabel)} (${esc(day.title)}) 본문 듣기를 마치셨습니다.<br/>오늘 말씀 완독 스탬프를 찍을까요?`
+    }</p>
     <div class="row-between" style="margin-top:16px">
-      <button class="btn" id="tts-done-no">아니오</button>
-      <button class="btn btn-primary" id="tts-done-yes">완독 스탬프 찍기</button>
+      <button class="btn" id="tts-done-no">${tr('아니오', 'Not Now')}</button>
+      <button class="btn btn-primary" id="tts-done-yes">${tr('완독 스탬프 찍기', 'Stamp Complete')}</button>
     </div>
   `);
   document.getElementById('tts-done-no').onclick = closeModal;
   document.getElementById('tts-done-yes').onclick = () => {
     setDayProgress(roundNo, day.daySeq, { done: true });
     closeModal();
-    showToast('수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊');
+    showToast(tr('수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊', "Well done! Today's reading is stamped complete. 😊"));
     render();
   };
 }
@@ -433,11 +588,14 @@ async function fetchXrefs(bookNo) {
 function showConfessionSheet(initialIdx = 0) {
   state.confessionIdx = initialIdx;
   const renderSheet = () => {
-    const item = CONFESSIONS[state.confessionIdx];
-    const segHtml = CONFESSIONS.map(
-      (c, i) =>
-        `<button class="seg-btn ${i === state.confessionIdx ? 'active' : ''}" data-cidx="${i}">${esc(c.key)}</button>`,
-    ).join('');
+    const list = getConfessions();
+    const item = list[state.confessionIdx];
+    const segHtml = list
+      .map(
+        (c, i) =>
+          `<button class="seg-btn ${i === state.confessionIdx ? 'active' : ''}" data-cidx="${i}">${esc(c.key)}</button>`,
+      )
+      .join('');
     openModal(`
       <div class="seg-group">${segHtml}</div>
       <h2 class="card-title">${esc(item.title)}</h2>
@@ -458,15 +616,17 @@ function showConfessionSheet(initialIdx = 0) {
 function showHelpSheet() {
   const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent);
   openModal(`
-    <h2 class="card-title">📖 여러분도 성경을 1년에 1독 할 수 있습니다!</h2>
+    <h2 class="card-title">${tr('📖 여러분도 성경을 1년에 1독 할 수 있습니다!', '📖 You Can Read the Entire Bible in 1 Year!')}</h2>
     <div class="card card-accent" style="font-size:0.88rem">
-      나도성경일독은 본문을 읽기 전 <strong>[개관]</strong>으로 흐름을 잡고, 읽은 후 <strong>[묵상 질문]</strong>으로 말씀을 되새기며,
-      주중 5일 통독 + 토요일 보충 + 주일 예배(5+2 리듬)로 지치지 않고 1독을 완주하도록 돕습니다.
+      ${tr(
+        '나도성경일독은 본문을 읽기 전 <strong>[개관]</strong>으로 흐름을 잡고, 읽은 후 <strong>[묵상 질문]</strong>으로 말씀을 되새기며, 주중 5일 통독 + 토요일 보충 + 주일 예배(5+2 리듬)로 지치지 않고 1독을 완주하도록 돕습니다.',
+        'me2Bible guides you with a gentle 5+2 rhythm: 5 weekday readings + Saturday catch-up + Sunday worship, helping you finish the Bible in one year without burnout.',
+      )}
     </div>
-    <p><strong>1. 안식일 스트릭 보호:</strong> 토·일요일은 쉬더라도 평일 연속 통독 기록이 끊기지 않습니다.</p>
-    <p><strong>2. 5개 공개 도메인 역본 대조:</strong> 개역한글·WEB·KJV·히브리어(WLC)·일본어 구어역을 한 화면에서 대조하고 관주·형광펜을 기록할 수 있습니다.</p>
-    <p><strong>3. 아이폰 홈 화면에 추가 (${isIos ? '현재 iOS 기기' : 'Safari 안내'}):</strong><br/>
-       Safari 하단 <strong>공유(↑)</strong> 버튼 → <strong>[홈 화면에 추가]</strong>를 누르면 일반 앱처럼 전체 화면으로 실행됩니다.</p>
+    <p><strong>${tr('1. 안식일 스트릭 보호:', '1. Sabbath-Protected Streak:')}</strong> ${tr('토·일요일은 쉬더라도 평일 연속 통독 기록이 끊기지 않습니다.', 'Saturdays and Sundays never break your weekday reading streak.')}</p>
+    <p><strong>${tr('2. 5개 공개 도메인 역본 대조:', '2. 5 Offline Translations:')}</strong> ${tr('개역한글·WEB·KJV·히브리어(WLC)·일본어 구어역을 한 화면에서 대조하고 관주·형광펜을 기록할 수 있습니다.', 'Compare WEB, KJV, Korean (KRV), Hebrew (WLC), and Japanese side-by-side with highlights and cross-references.')}</p>
+    <p><strong>${tr(`3. 아이폰 홈 화면에 추가 (${isIos ? '현재 iOS 기기' : 'Safari 안내'}):`, `3. Add to iPhone Home Screen (${isIos ? 'iOS Detected' : 'Safari Guide'}):`)}</strong><br/>
+       ${tr('Safari 하단 <strong>공유(↑)</strong> 버튼 → <strong>[홈 화면에 추가]</strong>를 누르면 일반 앱처럼 전체 화면으로 실행됩니다.', 'Tap Safari <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> to launch like a native full-screen app.')}</p>
     <div class="divider"></div>
     <p class="muted" style="text-align:center">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
   `);
@@ -492,15 +652,15 @@ function renderToday(container) {
     topBanner = `
       <div class="card card-accent row-between">
         <div>
-          <div style="font-weight:700;font-size:0.9rem">🎯 오늘부터 1년 1독을 시작해 보세요!</div>
-          <div class="muted" style="font-size:0.8rem">시작일을 지정하면 매일 오늘의 진도로 안내합니다.</div>
+          <div style="font-weight:700;font-size:0.9rem">${tr('🎯 오늘부터 1년 1독을 시작해 보세요!', '🎯 Start Your 1-Year Bible Plan Today!')}</div>
+          <div class="muted" style="font-size:0.8rem">${tr('시작일을 지정하면 매일 오늘의 진도로 안내합니다.', 'Set your start date to track daily progress.')}</div>
         </div>
-        <button class="btn btn-primary btn-sm" id="btn-start-journey">1일차 시작</button>
+        <button class="btn btn-primary btn-sm" id="btn-start-journey">${tr('1일차 시작', 'Start Day 1')}</button>
       </div>`;
   } else if (scheduled && scheduled !== day.daySeq) {
     topBanner = `
       <div style="text-align:right;margin-bottom:8px">
-        <button class="chip" id="btn-jump-today">📅 오늘 진도(${scheduled}일차)로 이동</button>
+        <button class="chip" id="btn-jump-today">${isEnglish() ? `📅 Go to Today (Day ${scheduled})` : `📅 오늘 진도(${scheduled}일차)로 이동`}</button>
       </div>`;
   }
 
@@ -510,23 +670,24 @@ function renderToday(container) {
       if (d.daySeq === day.daySeq) cls.push('selected');
       if (completed.has(d.daySeq)) cls.push('done');
       const mark = completed.has(d.daySeq) ? '✓' : d.isBufferDay ? '🌿' : '·';
-      return `<button class="${cls.join(' ')}" data-seq="${d.daySeq}">${esc(d.weekdayLabel)}<br/><span>${mark}</span></button>`;
+      return `<button class="${cls.join(' ')}" data-seq="${d.daySeq}">${esc(weekdayShort(d.weekdayNo))}<br/><span>${mark}</span></button>`;
     })
     .join('');
 
+  const confessionsList = getConfessions();
   const sundayChips =
     day.weekdayNo === 7
       ? `
       <div class="divider"></div>
-      <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">주일 예배 · 신앙고백</div>
+      <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${tr('주일 예배 · 신앙고백', 'Sunday Worship · Creeds')}</div>
       <div class="row-wrap">
-        ${CONFESSIONS.map((c, idx) => `<button class="chip" data-open-conf="${idx}">${esc(c.key)}</button>`).join('')}
+        ${confessionsList.map((c, idx) => `<button class="chip" data-open-conf="${idx}">${esc(c.key)}</button>`).join('')}
       </div>`
       : '';
 
   const readingAction =
     !day.isBufferDay && day.startVerseCode > 0
-      ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">📖 오늘의 성경 본문 읽기</button>`
+      ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage")}</button>`
       : '';
 
   container.innerHTML = `
@@ -534,31 +695,31 @@ function renderToday(container) {
     <div class="card">
       <div class="row-between">
         <div class="row-wrap">
-          <span class="chip">제${roundNo}독 · ${day.weekNo}주 ${esc(day.weekdayLabel)}</span>
-          <span class="chip">🔥 연속 ${streak}일</span>
+          <span class="chip">${isEnglish() ? `Round ${roundNo} · Wk ${day.weekNo} ${esc(weekdayShort(day.weekdayNo))}` : `제${roundNo}독 · ${day.weekNo}주 ${esc(day.weekdayLabel)}`}</span>
+          <span class="chip">${isEnglish() ? `🔥 Streak ${streak}d` : `🔥 연속 ${streak}일`}</span>
         </div>
         <span class="chip selected">${weekPct}%</span>
       </div>
       <h2 style="margin:10px 0 6px;font-size:1.05rem">${esc(day.title)}</h2>
       <div class="weekday-strip">${stripHtml}</div>
       <div class="row-between">
-        <button class="btn btn-sm" id="btn-prev-day" ${day.daySeq <= 1 ? 'disabled' : ''}>‹ 이전일</button>
-        <span class="muted">${day.daySeq} / 364일차</span>
-        <button class="btn btn-sm" id="btn-next-day" ${day.daySeq >= 364 ? 'disabled' : ''}>다음일 ›</button>
+        <button class="btn btn-sm" id="btn-prev-day" ${day.daySeq <= 1 ? 'disabled' : ''}>${tr('‹ 이전일', '‹ Prev')}</button>
+        <span class="muted">${isEnglish() ? `Day ${day.daySeq} / 364` : `${day.daySeq} / 364일차`}</span>
+        <button class="btn btn-sm" id="btn-next-day" ${day.daySeq >= 364 ? 'disabled' : ''}>${tr('다음일 ›', 'Next ›')}</button>
       </div>
     </div>
 
     <div class="card">
       <div class="row-between">
-        <span class="card-title" style="margin:0">오늘의 성경 개관</span>
+        <span class="card-title" style="margin:0">${tr('오늘의 성경 개관', "Today's Overview")}</span>
         <div class="row-wrap">
-          <button class="btn btn-sm" id="btn-tts-overview">${state.speaking ? '⏹ 중지' : '🔊 듣기'}</button>
-          <button class="btn btn-sm" id="btn-toggle-overview">${state.overviewExpanded ? '접기' : '펼치기'}</button>
+          <button class="btn btn-sm" id="btn-tts-overview">${state.speaking ? tr('⏹ 중지', '⏹ Stop') : tr('🔊 듣기', '🔊 Listen')}</button>
+          <button class="btn btn-sm" id="btn-toggle-overview">${state.overviewExpanded ? tr('접기', 'Hide') : tr('펼치기', 'Show')}</button>
         </div>
       </div>
       ${
         state.overviewExpanded
-          ? `<p style="margin:10px 0 0;font-size:${state.user.overviewFontSize}px;line-height:1.68">${esc(day.overview)}</p>`
+          ? `${isEnglish() ? '<p class="muted" style="margin:8px 0 0;font-size:0.78rem">English overview &amp; questions are coming in v2.2. Tap "Read Today\'s Passage" below to read in English (WEB/KJV).</p>' : ''}<p style="margin:10px 0 0;font-size:${state.user.overviewFontSize}px;line-height:1.68">${esc(day.overview)}</p>`
           : ''
       }
       ${sundayChips}
@@ -567,16 +728,16 @@ function renderToday(container) {
     ${readingAction}
 
     <div class="card">
-      <div class="card-title">묵상 워크북</div>
-      ${day.q1 ? `<label class="q-label">Q1. ${esc(day.q1)}</label><textarea data-q="ans1" placeholder="묵상 내용을 기록하세요">${esc(prog.ans1)}</textarea>` : ''}
-      ${day.q2 ? `<label class="q-label">Q2. ${esc(day.q2)}</label><textarea data-q="ans2" placeholder="묵상 내용을 기록하세요">${esc(prog.ans2)}</textarea>` : ''}
-      ${day.q3 ? `<label class="q-label">Q3. ${esc(day.q3)}</label><textarea data-q="ans3" placeholder="묵상 내용을 기록하세요">${esc(prog.ans3)}</textarea>` : ''}
-      ${day.q4 ? `<label class="q-label">Q4. ${esc(day.q4)}</label><textarea data-q="ans4" placeholder="묵상 내용을 기록하세요">${esc(prog.ans4)}</textarea>` : ''}
-      <label class="q-label">자유 묵상 메모</label>
-      <textarea data-q="memo" placeholder="오늘 받은 은혜와 기도를 기록하세요">${esc(prog.memo)}</textarea>
+      <div class="card-title">${tr('묵상 워크북', "Today's Reflection")}</div>
+      ${day.q1 ? `<label class="q-label">Q1. ${esc(day.q1)}</label><textarea data-q="ans1" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans1)}</textarea>` : ''}
+      ${day.q2 ? `<label class="q-label">Q2. ${esc(day.q2)}</label><textarea data-q="ans2" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans2)}</textarea>` : ''}
+      ${day.q3 ? `<label class="q-label">Q3. ${esc(day.q3)}</label><textarea data-q="ans3" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans3)}</textarea>` : ''}
+      ${day.q4 ? `<label class="q-label">Q4. ${esc(day.q4)}</label><textarea data-q="ans4" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans4)}</textarea>` : ''}
+      <label class="q-label">${tr('자유 묵상 메모', 'Free Reflection Note')}</label>
+      <textarea data-q="memo" placeholder="${tr('오늘 받은 은혜와 기도를 기록하세요', 'Write your prayers and notes...')}">${esc(prog.memo)}</textarea>
       <div style="margin-top:12px">
         <button class="btn btn-full ${prog.done ? '' : 'btn-primary'}" id="btn-toggle-done">
-          ${prog.done ? '✅ 완독 완료 (취소하려면 터치)' : '오늘 말씀 완독 스탬프 찍기'}
+          ${prog.done ? tr('✅ 완독 완료 (취소하려면 터치)', '✅ Completed (Tap to Undo)') : tr('오늘 말씀 완독 스탬프 찍기', 'Stamp Today Complete')}
         </button>
       </div>
     </div>
@@ -667,7 +828,7 @@ function renderPlan(container) {
   const streak = computeStreak(roundNo);
 
   const roundOptions = rounds
-    .map((r) => `<option value="${r}" ${r === roundNo ? 'selected' : ''}>제${r}독</option>`)
+    .map((r) => `<option value="${r}" ${r === roundNo ? 'selected' : ''}>${isEnglish() ? `Round ${r}` : `제${r}독`}</option>`)
     .join('');
 
   let heatmapHtml = '';
@@ -681,7 +842,7 @@ function renderPlan(container) {
         const cls = ['hm-cell'];
         if (d >= 5) cls.push('weekend');
         if (done) cls.push('done');
-        cells.push(`<div class="${cls.join(' ')}" title="${w + 1}주 ${d + 1}일차"></div>`);
+        cells.push(`<div class="${cls.join(' ')}" title="${isEnglish() ? `Wk ${w + 1} Day ${d + 1}` : `${w + 1}주 ${d + 1}일차`}"></div>`);
       }
       cols.push(`<div class="hm-col">${cells.join('')}</div>`);
     }
@@ -698,8 +859,8 @@ function renderPlan(container) {
     if (state.onlyIncomplete && doneCount === 7) continue;
     weeks.push(`
       <div class="week-card ${doneCount === 7 ? 'done' : ''}" data-week="${w}">
-        <div style="font-weight:700;font-size:0.9rem">${w}주</div>
-        <div class="muted" style="font-size:0.78rem">${doneCount}/7일</div>
+        <div style="font-weight:700;font-size:0.9rem">${isEnglish() ? `Wk ${w}` : `${w}주`}</div>
+        <div class="muted" style="font-size:0.78rem">${isEnglish() ? `${doneCount}/7d` : `${doneCount}/7일`}</div>
       </div>`);
   }
 
@@ -708,17 +869,17 @@ function renderPlan(container) {
       <div class="row-between">
         <select id="sel-round" style="width:auto;font-weight:700">${roundOptions}</select>
         <div class="row-wrap">
-          ${roundNo > 1 && completed.size === 0 ? `<button class="btn btn-sm" id="btn-undo-round">↩ 이전</button>` : ''}
-          <button class="btn btn-sm" id="btn-add-round">⊕ 새 회독</button>
+          ${roundNo > 1 && completed.size === 0 ? `<button class="btn btn-sm" id="btn-undo-round">${tr('↩ 이전', '↩ Back')}</button>` : ''}
+          <button class="btn btn-sm" id="btn-add-round">${tr('⊕ 새 회독', '⊕ New Round')}</button>
         </div>
       </div>
       <div class="row-between" style="margin-top:8px">
-        <strong>달성률 ${pct}% (${completed.size}/364일)</strong>
-        <span class="muted">🔥 연속 ${streak}일 통독 중</span>
+        <strong>${isEnglish() ? `Progress ${pct}% (${completed.size}/364d)` : `달성률 ${pct}% (${completed.size}/364일)`}</strong>
+        <span class="muted">${isEnglish() ? `🔥 ${streak}-day streak` : `🔥 연속 ${streak}일 통독 중`}</span>
       </div>
       <div class="row-between" style="margin-top:10px">
-        <button class="chip ${state.onlyIncomplete ? 'selected' : ''}" id="btn-filter-inc">미완료 주차만</button>
-        <button class="btn btn-sm" id="btn-toggle-hm">연간 통독 잔디 ${state.showHeatmap ? '▲' : '▼'}</button>
+        <button class="chip ${state.onlyIncomplete ? 'selected' : ''}" id="btn-filter-inc">${tr('미완료 주차만', 'Incomplete only')}</button>
+        <button class="btn btn-sm" id="btn-toggle-hm">${tr('연간 통독 잔디', 'Annual Heatmap')} ${state.showHeatmap ? '▲' : '▼'}</button>
       </div>
       ${heatmapHtml}
     </div>
@@ -816,7 +977,7 @@ async function renderBibleReader(container) {
 
   container.innerHTML = `
     <div class="row-between" style="margin-bottom:8px">
-      <button class="chip selected" id="btn-pick-book">${esc(book.nameKo)} ${chapter}장 ▾</button>
+      <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${isEnglish() ? chapter : `${chapter}장`} ▾</button>
       <div class="row-wrap">
         <button class="btn btn-sm" id="btn-prev-ch">‹</button>
         <button class="btn btn-sm" id="btn-next-ch">›</button>
@@ -824,7 +985,7 @@ async function renderBibleReader(container) {
       </div>
     </div>
     <div class="row-wrap" style="margin-bottom:10px">${versionChips}</div>
-    <div id="verses-box"><div class="loading-box">본문을 불러오는 중...</div></div>
+    <div id="verses-box"><div class="loading-box">${tr('본문을 불러오는 중...', 'Loading chapter...')}</div></div>
   `;
 
   document.getElementById('btn-pick-book').onclick = () => showBookPicker(books, book);
@@ -836,13 +997,14 @@ async function renderBibleReader(container) {
       const list = [...active];
       if (list.includes(vid)) {
         if (list.length === 1) {
-          showToast('최소 1개 역본은 선택해야 합니다.');
+          showToast(tr('최소 1개 역본은 선택해야 합니다.', 'Select at least 1 translation.'));
           return;
         }
         state.user.activeVersions = list.filter((x) => x !== vid);
       } else {
         state.user.activeVersions = [...list, vid];
       }
+      state.user.hasCustomVersions = true;
       saveUserState();
       render();
     };
@@ -871,11 +1033,14 @@ async function renderBibleReader(container) {
     }
     const primary = active[0];
     const vMeta = versions.find((v) => v.versionId === primary);
-    const verseTexts = sortedVerses.map((vNo) => byVerse.get(vNo)[primary] || '');
+    const verseItems = sortedVerses.map((vNo) => ({
+      verseNo: vNo,
+      text: byVerse.get(vNo)[primary] || '',
+    }));
     const langMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', he: 'he-IL' };
     const todayDay = state.planMap.get(state.daySeq);
     const todayEnd = computeTodayEndChapter(state.daySeq);
-    speakVersesSequentially(verseTexts, langMap[vMeta?.language] || 'ko-KR', () => {
+    speakVersesSequentially(verseItems, langMap[vMeta?.language] || 'ko-KR', () => {
       if (todayDay && todayEnd && book.bookNo === todayEnd.bookNo && chapter === todayEnd.chapter) {
         promptTtsReadingComplete(todayDay);
       }
@@ -950,6 +1115,7 @@ function moveChapter(delta, books) {
   state.user.readerBookNo = bno;
   state.user.readerChapter = ch;
   saveUserState();
+  scrollToTop();
   render();
 }
 
@@ -963,19 +1129,19 @@ function showBookPicker(books, currentBook) {
       .join('');
     openModal(`
       <div class="row-wrap" style="margin-bottom:10px">
-        <span class="muted">부록:</span>
-        ${CONFESSIONS.map((c, i) => `<button class="chip" data-pconf="${i}">${esc(c.key)}</button>`).join('')}
+        <span class="muted">${tr('부록:', 'Creeds:')}</span>
+        ${getConfessions().map((c, i) => `<button class="chip" data-pconf="${i}">${esc(c.key)}</button>`).join('')}
       </div>
-      <div class="card-title">성경 권 선택 (${esc(selectedBook.nameKo)})</div>
-      <div class="muted" style="margin-bottom:4px">구약</div>
+      <div class="card-title">${tr(`성경 권 선택 (${bookName(selectedBook)})`, `Select Book (${bookName(selectedBook)})`)}</div>
+      <div class="muted" style="margin-bottom:4px">${tr('구약', 'Old Testament')}</div>
       <div class="row-wrap" style="margin-bottom:10px">
-        ${ot.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(b.nameKo)}</button>`).join('')}
+        ${ot.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
       </div>
-      <div class="muted" style="margin-bottom:4px">신약</div>
+      <div class="muted" style="margin-bottom:4px">${tr('신약', 'New Testament')}</div>
       <div class="row-wrap" style="margin-bottom:12px">
-        ${nt.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(b.nameKo)}</button>`).join('')}
+        ${nt.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
       </div>
-      <div class="card-title">${esc(selectedBook.nameKo)} 장 선택</div>
+      <div class="card-title">${tr(`${bookName(selectedBook)} 장 선택`, `${bookName(selectedBook)} Chapters`)}</div>
       <div class="row-wrap">${chBtns}</div>
     `);
     document.querySelectorAll('[data-pconf]').forEach((b) => {
@@ -993,6 +1159,7 @@ function showBookPicker(books, currentBook) {
         state.user.readerChapter = Number(b.dataset.pch);
         saveUserState();
         closeModal();
+        scrollToTop();
         render();
       };
     });
@@ -1096,10 +1263,10 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
 
 function renderLibrary(container) {
   const segs = [
-    ['notes', '묵상노트'],
-    ['highlights', '형광펜'],
-    ['confession', '신앙고백'],
-    ['settings', '설정'],
+    ['notes', tr('묵상노트', 'Notes')],
+    ['highlights', tr('형광펜', 'Highlights')],
+    ['confession', tr('신앙고백', 'Creeds')],
+    ['settings', tr('설정', 'Settings')],
   ];
   const segHtml = `<div class="seg-group">${segs
     .map(([k, label]) => `<button class="seg-btn ${state.libSeg === k ? 'active' : ''}" data-lseg="${k}">${label}</button>`)
@@ -1115,10 +1282,10 @@ function renderLibrary(container) {
       .sort((a, b) => a.seq - b.seq);
 
     bodyHtml = `
-      <button class="btn btn-primary btn-full no-print" id="btn-print-pdf" style="margin-bottom:12px">🖨️ 제${roundNo}독 묵상록 PDF 저장 / 인쇄</button>
+      <button class="btn btn-primary btn-full no-print" id="btn-print-pdf" style="margin-bottom:12px">${isEnglish() ? `🖨️ Export Round ${roundNo} Journal (PDF)` : `🖨️ 제${roundNo}독 묵상록 PDF 저장 / 인쇄`}</button>
       ${
         entries.length === 0
-          ? '<div class="card muted" style="text-align:center;padding:24px">투데이 탭에서 묵상 질문이나 완료 스탬프를 기록하면 이곳에 모입니다.</div>'
+          ? `<div class="card muted" style="text-align:center;padding:24px">${tr('투데이 탭에서 묵상 질문이나 완료 스탬프를 기록하면 이곳에 모입니다.', 'Your reflections and completed days from Today will appear here.')}</div>`
           : entries
               .map((e) => {
                 const d = state.planMap.get(e.seq);
@@ -1126,7 +1293,7 @@ function renderLibrary(container) {
                 return `
                 <div class="card" data-go-seq="${d.daySeq}" style="cursor:pointer">
                   <div class="row-between">
-                    <strong>[${d.weekNo}주 ${esc(d.weekdayLabel)}] ${esc(d.title)}</strong>
+                    <strong>[${isEnglish() ? `Wk ${d.weekNo} ${weekdayShort(d.weekdayNo)}` : `${d.weekNo}주 ${esc(d.weekdayLabel)}`}] ${esc(d.title)}</strong>
                     <span>${e.done ? '✅' : '📝'}</span>
                   </div>
                   ${e.ans1 ? `<div class="muted">Q1. ${esc(e.ans1)}</div>` : ''}
@@ -1142,14 +1309,14 @@ function renderLibrary(container) {
     const items = Object.entries(state.user.highlights).sort((a, b) => Number(a[0]) - Number(b[0]));
     bodyHtml =
       items.length === 0
-        ? '<div class="card muted" style="text-align:center;padding:24px">성경본문 탭에서 구절을 터치해 색상 형광펜과 메모를 저장해 보세요.</div>'
+        ? `<div class="card muted" style="text-align:center;padding:24px">${tr('성경본문 탭에서 구절을 터치해 색상 형광펜과 메모를 저장해 보세요.', 'Tap any verse in the Bible Reader to save highlights and notes.')}</div>`
         : items
             .map(([code, hl]) => {
               const b = state.meta.books.find((x) => x.bookNo === hl.bookNo);
               return `
               <div class="card" data-hl-jump="${code}" style="cursor:pointer">
                 <div class="row-between">
-                  <strong>${esc(b?.nameKo || hl.bookNo)} ${hl.chapter}:${hl.verse}</strong>
+                  <strong>${esc(bookName(b) || hl.bookNo)} ${hl.chapter}:${hl.verse}</strong>
                   <span style="display:inline-block;width:14px;height:14px;border-radius:50%;background:${hl.color}"></span>
                 </div>
                 ${hl.text ? `<div class="muted">${esc(hl.text)}</div>` : ''}
@@ -1158,10 +1325,11 @@ function renderLibrary(container) {
             })
             .join('');
   } else if (state.libSeg === 'confession') {
-    const item = CONFESSIONS[state.confessionIdx];
+    const list = getConfessions();
+    const item = list[state.confessionIdx];
     bodyHtml = `
       <div class="seg-group">
-        ${CONFESSIONS.map((c, i) => `<button class="seg-btn ${i === state.confessionIdx ? 'active' : ''}" data-icidx="${i}">${esc(c.key)}</button>`).join('')}
+        ${list.map((c, i) => `<button class="seg-btn ${i === state.confessionIdx ? 'active' : ''}" data-icidx="${i}">${esc(c.key)}</button>`).join('')}
       </div>
       <div class="card">
         <h2 class="card-title">${esc(item.title)}</h2>
@@ -1170,46 +1338,70 @@ function renderLibrary(container) {
         <div style="white-space:pre-line;line-height:1.78;font-size:0.95rem">${esc(item.body)}</div>
       </div>`;
   } else {
+    const curLang = state.user.lang || 'auto';
     bodyHtml = `
       <div class="card">
-        <div class="card-title">화면 테마 및 글꼴 크기</div>
+        <div class="card-title">${tr('앱 언어 / Language', 'Language / 앱 언어')}</div>
         <div class="seg-group">
-          <button class="seg-btn ${state.user.theme === 'light' ? 'active' : ''}" data-theme-pick="light">라이트</button>
-          <button class="seg-btn ${state.user.theme === 'papyrus' ? 'active' : ''}" data-theme-pick="papyrus">파피루스</button>
-          <button class="seg-btn ${state.user.theme === 'dark' ? 'active' : ''}" data-theme-pick="dark">다크</button>
+          <button class="seg-btn ${curLang === 'auto' ? 'active' : ''}" data-lang-pick="auto">자동 Auto</button>
+          <button class="seg-btn ${curLang === 'ko' ? 'active' : ''}" data-lang-pick="ko">한국어</button>
+          <button class="seg-btn ${curLang === 'en' ? 'active' : ''}" data-lang-pick="en">English</button>
         </div>
-        <label class="q-label">본문 글꼴 (${state.user.bodyFontSize}pt)</label>
+      </div>
+
+      <div class="card">
+        <div class="card-title">${tr('화면 테마 및 글꼴 크기', 'Theme & Font Size')}</div>
+        <div class="seg-group">
+          <button class="seg-btn ${state.user.theme === 'light' ? 'active' : ''}" data-theme-pick="light">${tr('라이트', 'Light')}</button>
+          <button class="seg-btn ${state.user.theme === 'papyrus' ? 'active' : ''}" data-theme-pick="papyrus">${tr('파피루스', 'Papyrus')}</button>
+          <button class="seg-btn ${state.user.theme === 'dark' ? 'active' : ''}" data-theme-pick="dark">${tr('다크', 'Dark')}</button>
+        </div>
+        <label class="q-label">${tr('본문 글꼴', 'Bible Font')} (${state.user.bodyFontSize}pt)</label>
         <input type="range" id="rng-body" min="13" max="24" value="${state.user.bodyFontSize}" style="width:100%" />
-        <label class="q-label">개관 글꼴 (${state.user.overviewFontSize}pt)</label>
+        <label class="q-label">${tr('개관 글꼴', 'Overview Font')} (${state.user.overviewFontSize}pt)</label>
         <input type="range" id="rng-over" min="12" max="22" value="${state.user.overviewFontSize}" style="width:100%" />
       </div>
 
       <div class="card">
-        <div class="card-title">진도 백업 및 초기화</div>
+        <div class="card-title">${tr('진도 백업 및 초기화', 'Backup & Reset')}</div>
         <div class="row-wrap">
-          <button class="btn btn-sm" id="btn-export-json">💾 백업 내보내기(JSON)</button>
-          <button class="btn btn-sm" id="btn-import-json">📂 백업 불러오기</button>
-          <button class="btn btn-sm" id="btn-reset-round" style="color:#c62828">↺ 현재 회독 초기화</button>
+          <button class="btn btn-sm" id="btn-export-json">${tr('💾 백업 내보내기(JSON)', '💾 Export Backup')}</button>
+          <button class="btn btn-sm" id="btn-import-json">${tr('📂 백업 불러오기', '📂 Import Backup')}</button>
+          <button class="btn btn-sm" id="btn-reset-round" style="color:#c62828">${tr('↺ 현재 회독 초기화', '↺ Reset Round')}</button>
         </div>
         <input type="file" id="inp-import-file" accept=".json" style="display:none" />
       </div>
 
       <div class="card card-accent">
-        <div class="card-title">🍎 아이폰(iOS) 홈 화면에 앱으로 설치하기</div>
+        <div class="card-title">${tr('🍎 아이폰(iOS) 홈 화면에 앱으로 설치하기', '🍎 Install on iPhone (iOS) Home Screen')}</div>
         <p class="muted" style="margin:0">
-          Safari 하단 <strong>공유(↑)</strong> 버튼 → <strong>[홈 화면에 추가]</strong>를 누르면 바탕화면에 앱 아이콘이 생성되어 주소창 없이 실행됩니다.
+          ${tr(
+            'Safari 하단 <strong>공유(↑)</strong> 버튼 → <strong>[홈 화면에 추가]</strong>를 누르면 바탕화면에 앱 아이콘이 생성되어 주소창 없이 실행됩니다.',
+            'Tap Safari <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> to install as a full-screen app.',
+          )}
         </p>
       </div>
 
       <div class="card">
-        <div class="card-title">앱 정보 및 저작권</div>
-        <p style="margin:4px 0"><strong>나도성경일독 (me2Bible) Web/PWA v2.0.0</strong></p>
+        <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible')} Web/PWA v2.1.1</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
-        <p class="muted" style="margin:4px 0">개발자 블로그: <a href="https://blog.naver.com/kairosys" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
+        <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
       </div>`;
   }
 
   container.innerHTML = segHtml + bodyHtml;
+
+  container.querySelectorAll('[data-lang-pick]').forEach((btn) => {
+    btn.onclick = () => {
+      state.user.lang = btn.dataset.langPick;
+      if (!state.user.hasCustomVersions) {
+        state.user.activeVersions = isEnglish() ? ['web'] : ['krv'];
+      }
+      saveUserState();
+      render();
+    };
+  });
 
   container.querySelectorAll('[data-lseg]').forEach((btn) => {
     btn.onclick = () => {
@@ -1308,9 +1500,14 @@ function renderLibrary(container) {
 }
 
 function render() {
-  document.getElementById('app-title').textContent = TAB_TITLES[state.tab];
+  const en = isEnglish();
+  document.getElementById('app-title').textContent = (en ? TAB_TITLES_EN : TAB_TITLES)[state.tab];
+  const navLabels = en ? NAV_LABELS_EN : NAV_LABELS_KO;
   document.querySelectorAll('.nav-item').forEach((btn) => {
-    btn.classList.toggle('active', Number(btn.dataset.tab) === state.tab);
+    const idx = Number(btn.dataset.tab);
+    btn.classList.toggle('active', idx === state.tab);
+    const lbl = btn.querySelector('.nav-label');
+    if (lbl && navLabels[idx]) lbl.textContent = navLabels[idx];
   });
   const container = document.getElementById('main-content');
   if (state.tab === 0) renderToday(container);
