@@ -237,6 +237,23 @@ function scrollToTop() {
   window.scrollTo(0, 0);
 }
 
+function dayTitle(d) {
+  if (!d) return '';
+  return isEnglish() && d.titleEn ? d.titleEn : (d.title || '');
+}
+
+function dayOverview(d) {
+  if (!d) return '';
+  return isEnglish() && d.overviewEn ? d.overviewEn : (d.overview || '');
+}
+
+function dayQ(d, num) {
+  if (!d) return '';
+  const enKey = `q${num}En`;
+  const koKey = `q${num}`;
+  return isEnglish() && d[enKey] ? d[enKey] : (d[koKey] || '');
+}
+
 const state = {
   meta: null,
   plan: [],
@@ -541,7 +558,7 @@ function promptTtsReadingComplete(day) {
     <h2 class="card-title">${tr('🎉 오늘 말씀 듣기 완료!', '🎉 Audio Reading Complete!')}</h2>
     <p>${
       isEnglish()
-        ? `You finished listening to Week ${day.weekNo} ${weekdayShort(day.weekdayNo)} (${esc(day.title)}).<br/>Stamp today's reading as complete?`
+        ? `You finished listening to Week ${day.weekNo} ${weekdayShort(day.weekdayNo)} (${esc(dayTitle(day))}).<br/>Stamp today's reading as complete?`
         : `${day.weekNo}주차 ${esc(day.weekdayLabel)} (${esc(day.title)}) 본문 듣기를 마치셨습니다.<br/>오늘 말씀 완독 스탬프를 찍을까요?`
     }</p>
     <div class="row-between" style="margin-top:16px">
@@ -700,7 +717,7 @@ function renderToday(container) {
         </div>
         <span class="chip selected">${weekPct}%</span>
       </div>
-      <h2 style="margin:10px 0 6px;font-size:1.05rem">${esc(day.title)}</h2>
+      <h2 style="margin:10px 0 6px;font-size:1.05rem">${esc(dayTitle(day))}</h2>
       <div class="weekday-strip">${stripHtml}</div>
       <div class="row-between">
         <button class="btn btn-sm" id="btn-prev-day" ${day.daySeq <= 1 ? 'disabled' : ''}>${tr('‹ 이전일', '‹ Prev')}</button>
@@ -719,7 +736,7 @@ function renderToday(container) {
       </div>
       ${
         state.overviewExpanded
-          ? `${isEnglish() ? '<p class="muted" style="margin:8px 0 0;font-size:0.78rem">English overview &amp; questions are coming in v2.2. Tap "Read Today\'s Passage" below to read in English (WEB/KJV).</p>' : ''}<p style="margin:10px 0 0;font-size:${state.user.overviewFontSize}px;line-height:1.68">${esc(day.overview)}</p>`
+          ? `<p style="margin:10px 0 0;font-size:${state.user.overviewFontSize}px;line-height:1.68">${esc(dayOverview(day))}</p>`
           : ''
       }
       ${sundayChips}
@@ -729,10 +746,10 @@ function renderToday(container) {
 
     <div class="card">
       <div class="card-title">${tr('묵상 워크북', "Today's Reflection")}</div>
-      ${day.q1 ? `<label class="q-label">Q1. ${esc(day.q1)}</label><textarea data-q="ans1" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans1)}</textarea>` : ''}
-      ${day.q2 ? `<label class="q-label">Q2. ${esc(day.q2)}</label><textarea data-q="ans2" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans2)}</textarea>` : ''}
-      ${day.q3 ? `<label class="q-label">Q3. ${esc(day.q3)}</label><textarea data-q="ans3" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans3)}</textarea>` : ''}
-      ${day.q4 ? `<label class="q-label">Q4. ${esc(day.q4)}</label><textarea data-q="ans4" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans4)}</textarea>` : ''}
+      ${day.q1 ? `<label class="q-label">Q1. ${esc(dayQ(day, 1))}</label><textarea data-q="ans1" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans1)}</textarea>` : ''}
+      ${day.q2 ? `<label class="q-label">Q2. ${esc(dayQ(day, 2))}</label><textarea data-q="ans2" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans2)}</textarea>` : ''}
+      ${day.q3 ? `<label class="q-label">Q3. ${esc(dayQ(day, 3))}</label><textarea data-q="ans3" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans3)}</textarea>` : ''}
+      ${day.q4 ? `<label class="q-label">Q4. ${esc(dayQ(day, 4))}</label><textarea data-q="ans4" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans4)}</textarea>` : ''}
       <label class="q-label">${tr('자유 묵상 메모', 'Free Reflection Note')}</label>
       <textarea data-q="memo" placeholder="${tr('오늘 받은 은혜와 기도를 기록하세요', 'Write your prayers and notes...')}">${esc(prog.memo)}</textarea>
       <div style="margin-top:12px">
@@ -789,7 +806,7 @@ function renderToday(container) {
       stopSpeech();
       render();
     } else {
-      speakText(day.overview, 'ko-KR');
+      speakText(dayOverview(day), isEnglish() ? 'en-US' : 'ko-KR');
     }
   });
 
@@ -1293,7 +1310,7 @@ function renderLibrary(container) {
                 return `
                 <div class="card" data-go-seq="${d.daySeq}" style="cursor:pointer">
                   <div class="row-between">
-                    <strong>[${isEnglish() ? `Wk ${d.weekNo} ${weekdayShort(d.weekdayNo)}` : `${d.weekNo}주 ${esc(d.weekdayLabel)}`}] ${esc(d.title)}</strong>
+                    <strong>[${isEnglish() ? `Wk ${d.weekNo} ${weekdayShort(d.weekdayNo)}` : `${d.weekNo}주 ${esc(d.weekdayLabel)}`}] ${esc(dayTitle(d))}</strong>
                     <span>${e.done ? '✅' : '📝'}</span>
                   </div>
                   ${e.ans1 ? `<div class="muted">Q1. ${esc(e.ans1)}</div>` : ''}
@@ -1384,7 +1401,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible')} Web/PWA v2.1.1</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible')} Web/PWA v2.2.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
       </div>`;
