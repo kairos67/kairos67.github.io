@@ -210,7 +210,7 @@
     </section>
 
     <div class="banner">
-      <img src="./assets/feature_graphic_1024x500.png" alt="나도성경일독 me2Bible v2.1 주요 기능" />
+      <img id="hero-banner-img" src="./assets/feature_graphic_1024x500.png" alt="나도성경일독 me2Bible v2.2 주요 기능" />
     </div>
 
     <section class="grid">
@@ -329,6 +329,17 @@
           if (t[key]) el.textContent = t[key];
         });
         document.getElementById('ios-notice').innerHTML = t.iosHtml;
+        const bannerImg = document.getElementById('hero-banner-img');
+        if (bannerImg) {
+          bannerImg.src =
+            lang === 'en'
+              ? './assets/feature_graphic_1024x500_en.png'
+              : './assets/feature_graphic_1024x500.png';
+          bannerImg.alt =
+            lang === 'en'
+              ? 'me2Bible v2.2 Key Features'
+              : '나도성경일독 me2Bible v2.2 주요 기능';
+        }
       }
 
       document.getElementById('btn-lang-toggle').addEventListener('click', () => {
