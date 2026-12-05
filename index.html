@@ -176,6 +176,62 @@
     .lang-toggle:hover {
       background: var(--pill);
     }
+    .video-section {
+      margin-top: 24px;
+    }
+    .video-section h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      color: var(--ink);
+    }
+    .video-grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .video-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .video-card h3 {
+      margin: 0 0 10px;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+    .embed-16x9 {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+    .embed-9x16 {
+      aspect-ratio: 9 / 16;
+      width: 100%;
+      max-width: 280px;
+      margin: 0 auto;
+    }
+    .video-card iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: 12px;
+      display: block;
+    }
+    .video-link {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+    .video-link:hover { text-decoration: underline; }
+    @media (max-width: 680px) {
+      .video-grid {
+        grid-template-columns: 1fr;
+      }
+    }
   </style>
 </head>
 <body>
@@ -232,6 +288,38 @@
       </article>
     </section>
 
+    <section class="video-section">
+      <h2 data-i18n="videoTitle">🎬 영상으로 보는 나도성경일독</h2>
+      <div class="video-grid">
+        <article class="video-card">
+          <h3 data-i18n="videoLandTitle">25초 전체 기능 소개</h3>
+          <div class="embed-16x9">
+            <iframe
+              src="https://www.youtube.com/embed/ckXNgGmgpfA"
+              title="me2Bible 25-Second Overview"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <a class="video-link" data-i18n="watchYoutube" href="https://youtu.be/ckXNgGmgpfA" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a>
+        </article>
+        <article class="video-card">
+          <h3 data-i18n="videoShortTitle">18초 핵심 요약 (Shorts)</h3>
+          <div class="embed-9x16">
+            <iframe
+              src="https://www.youtube.com/embed/-GTZQdAY8DY"
+              title="me2Bible 18-Second YouTube Short"
+              loading="lazy"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen
+            ></iframe>
+          </div>
+          <a class="video-link" data-i18n="watchYoutube" href="https://youtube.com/shorts/-GTZQdAY8DY" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a>
+        </article>
+      </div>
+    </section>
+
     <section class="notice" id="ios-notice">
       <strong>🍎 iPhone / iPad 무료 앱 설치 방법 (App Store 심사 없이 10초 설치):</strong><br />
       1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.
@@ -241,6 +329,7 @@
       <p>
         <a href="./changelog.html" data-i18n="footChangelog">업데이트 내역</a> ·
         <a href="./privacy.html" data-i18n="footPrivacy">개인정보처리방침</a> ·
+        <a href="https://www.youtube.com/@kairosys" target="_blank" rel="noopener noreferrer" data-i18n="footYoutube">유튜브 채널</a> ·
         <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer" data-i18n="footBlog">개발자 블로그</a> ·
         <a href="mailto:kairosys@gmail.com">kairosys@gmail.com</a>
       </p>
@@ -277,7 +366,12 @@
             '1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.',
           footChangelog: '업데이트 내역',
           footPrivacy: '개인정보처리방침',
+          footYoutube: '유튜브 채널',
           footBlog: '개발자 블로그',
+          videoTitle: '🎬 영상으로 보는 나도성경일독',
+          videoLandTitle: '25초 전체 기능 소개',
+          videoShortTitle: '18초 핵심 요약 (Shorts)',
+          watchYoutube: 'YouTube에서 보기 ↗',
         },
         en: {
           docTitle: 'me2Bible v2.2 | 1-Year 5+2 Bible Reading Companion',
@@ -303,7 +397,12 @@
             '1. Open <a href="./app/"><strong>me2Bible Web App</strong></a> in Safari → 2. Tap <strong>Share (↑)</strong> → 3. Choose <strong>Add to Home Screen</strong> to launch in full screen.',
           footChangelog: "What's New",
           footPrivacy: 'Privacy Policy',
+          footYoutube: 'YouTube Channel',
           footBlog: 'Developer Blog',
+          videoTitle: '🎬 Watch me2Bible in Action',
+          videoLandTitle: '25-Second Full Overview',
+          videoShortTitle: '18-Second Summary (Shorts)',
+          watchYoutube: 'Watch on YouTube ↗',
         },
       };
 
