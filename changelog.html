@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나도성경일독 (me2Bible) 업데이트 내역 / What's New</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px 16px 56px;
+      background: #faf3e0;
+      color: #2c2116;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      line-height: 1.72;
+    }
+    .top-bar {
+      max-width: 760px;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      cursor: pointer;
+      background: #fffdf8;
+      color: #2c2116;
+      border: 1px solid #e4d4b7;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .nav-btn:hover { background: #f1e3c7; }
+    main {
+      max-width: 760px;
+      margin: 0 auto;
+      background: #fffdf8;
+      border: 1px solid #e4d4b7;
+      border-radius: 16px;
+      padding: 28px 24px;
+    }
+    h1 {
+      margin-top: 0;
+      color: #7a4b1f;
+      border-bottom: 2px solid #e4d4b7;
+      padding-bottom: 12px;
+      font-size: 1.55rem;
+    }
+    .release {
+      border: 1px solid #e8dcc6;
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      background: #fffcf5;
+    }
+    .release-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .ver {
+      display: inline-block;
+      background: #7a4b1f;
+      color: #fffcf5;
+      border-radius: 999px;
+      padding: 2px 11px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .date {
+      font-size: 0.84rem;
+      color: #6e5b47;
+      font-weight: 600;
+    }
+    .release h2 {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+      color: #2c2116;
+    }
+    .release ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+    .release li {
+      margin-bottom: 4px;
+      font-size: 0.94rem;
+    }
+    a { color: #7a4b1f; }
+    footer {
+      margin-top: 32px;
+      padding-top: 14px;
+      border-top: 1px solid #e4d4b7;
+      font-size: 0.86rem;
+      color: #6e5b47;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a class="nav-btn" href="./" id="btn-home">← 홈</a>
+    <button type="button" class="nav-btn" id="btn-lang-toggle">🌐 English</button>
+  </div>
+
+  <main>
+    <!-- Korean Changelog -->
+    <div id="log-ko">
+      <h1>📋 나도성경일독 (me2Bible) 업데이트 내역</h1>
+      <p>Android 앱과 iPhone/웹 PWA의 최신 기능 개선 및 버그 수정 내역입니다.</p>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.2.0</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>364일 성경 개관 · 묵상 질문 완전 영문화</h2>
+        <ul>
+          <li>영어권 사용자를 위한 <strong>364일 성경 개관, 일일 제목, 묵상 질문(Q1~Q4)</strong> 영문 번역 데이터 전체 탑재</li>
+          <li>영어 모드에서 오늘의 성경 개관 듣기(TTS)도 영어(<code>en-US</code>)로 낭독 지원</li>
+          <li>Android 앱 및 iPhone/웹 PWA 동시 반영</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.1.1</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>성경 본문 연속 듣기(TTS) 다음 장 1절 자동 이동</h2>
+        <ul>
+          <li>보면서 듣기(TTS) 중 다음 장으로 넘어갈 때 화면이 자동으로 <strong>1절 맨 위</strong>로 이동하도록 개선</li>
+          <li>iPhone/웹 PWA <code>v2.1.1</code> 동기화 및 대문/매뉴얼 자동 영어 전환 적용</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.1.0</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>글로벌 영어권 UI 및 영문 신앙고백 4종 지원</h2>
+        <ul>
+          <li>기기 언어 자동 감지 및 <code>설정 &gt; 앱 언어 (자동 / 한국어 / English)</code> 전환 기능 추가</li>
+          <li>사도신경 · 주기도문 · 십계명 · 니케아 신조 표준 영문 전문 및 영어 TTS 수록</li>
+          <li>Google Play 글로벌 영어권(<code>en-US</code>) 스토어 등록정보 오픈</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.2</span>
+          <span class="date">2026-12-02</span>
+        </div>
+        <h2>더 차분한 성경 음성 듣기(TTS) &amp; 목소리 선택</h2>
+        <ul>
+          <li>절과 절 사이에 <strong>0.6초 숨 고르기 쉼표</strong>를 추가하고 기본 낭독 속도를 차분하게 조정</li>
+          <li><code>설정 &gt; 성경 음성 듣기(TTS)</code>에 <strong>한국어 낭독 목소리 선택 및 미리듣기</strong> 기능 추가</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.1</span>
+          <span class="date">2026-12-01</span>
+        </div>
+        <h2>TTS 완독 스탬프 자동 안내 &amp; 공유 링크 통합</h2>
+        <ul>
+          <li>오늘 분량 마지막 장까지 음성 듣기(TTS)를 마치면 바로 <strong>완독 스탬프</strong>를 찍을 수 있도록 안내 창 추가</li>
+          <li>모든 공유 기능에 통합 안내 링크(<code>https://kairos67.github.io/</code>) 적용</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.0</span>
+          <span class="date">2026-11-30</span>
+        </div>
+        <h2>me2Bible 2.0 정식 출시 (Android &amp; iPhone/웹 PWA)</h2>
+        <ul>
+          <li>5+2 통독 리듬, 안식일 스트릭 보호, 52주 연간 통독 잔디 및 다회독 관리</li>
+          <li>5개 공개 도메인 역본(개역한글·WEB·KJV·히브리어 WLC·일본어 구어역) 오프라인 대조</li>
+          <li>4색 형광펜, 한줄 메모, 31,619건 관주, 말씀 카드 공유, 묵상록 PDF 출판</li>
+          <li>초대교회 4대 신앙고백(사도신경·주기도문·십계명·니케아 신조) 수록 및 무료 iOS/웹 PWA 오픈</li>
+        </ul>
+      </article>
+
+      <footer>
+        <a href="./">홈으로</a> · <a href="./manual.html">사용 매뉴얼</a> ·
+        <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">개발자 블로그</a><br />
+        © 2026 Kairos J. (Kairosys). All rights reserved.
+      </footer>
+    </div>
+
+    <!-- English Changelog -->
+    <div id="log-en" style="display:none">
+      <h1>📋 me2Bible What's New &amp; Update History</h1>
+      <p>Release notes for both the Android app and iPhone/Web PWA.</p>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.2.0</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>Full 364-Day English Overviews &amp; Reflection Questions</h2>
+        <ul>
+          <li>Added complete English translations for all <strong>364 daily Bible overviews, titles, and reflection questions (Q1–Q4)</strong>.</li>
+          <li>Overview audio playback (TTS) now speaks in English (<code>en-US</code>) when English mode is active.</li>
+          <li>Updated simultaneously on both Android and iPhone/Web PWA.</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.1.1</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>Auto-Scroll to Verse 1 on Next Chapter (TTS)</h2>
+        <ul>
+          <li>Fixed continuous audio reading (TTS) so the screen automatically scrolls to <strong>verse 1</strong> at the top when advancing to the next chapter.</li>
+          <li>Synced iPhone/Web PWA to <code>v2.1.1</code> and added automatic English/Korean switching to the landing page and user guide.</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.1.0</span>
+          <span class="date">2026-12-05</span>
+        </div>
+        <h2>English UI Localization &amp; 4 Historic Creeds</h2>
+        <ul>
+          <li>Added automatic device language detection plus a manual <strong>Auto / 한국어 / English</strong> switcher in Settings.</li>
+          <li>Added standard English texts and TTS support for Apostles' Creed, Lord's Prayer, Ten Commandments, and Nicene Creed.</li>
+          <li>Launched localized Google Play <code>en-US</code> store listing.</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.2</span>
+          <span class="date">2026-12-02</span>
+        </div>
+        <h2>Calmer Audio Reading (TTS) &amp; Voice Selector</h2>
+        <ul>
+          <li>Added a <strong>0.6s breathing pause</strong> between verses and lowered the default reading speed for calmer listening.</li>
+          <li>Added a Korean TTS voice selector and instant preview button in Settings.</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.1</span>
+          <span class="date">2026-12-01</span>
+        </div>
+        <h2>TTS Completion Prompt &amp; Unified Share Links</h2>
+        <ul>
+          <li>Prompts to stamp today's reading complete right after finishing the last chapter via TTS.</li>
+          <li>Unified app share links to <code>https://kairos67.github.io/</code>.</li>
+        </ul>
+      </article>
+
+      <article class="release">
+        <div class="release-head">
+          <span class="ver">v2.0.0</span>
+          <span class="date">2026-11-30</span>
+        </div>
+        <h2>me2Bible 2.0 Official Launch (Android &amp; iPhone/Web PWA)</h2>
+        <ul>
+          <li>5+2 reading rhythm, Sabbath-protected streak, 52-week annual heatmap, and multi-round tracking.</li>
+          <li>5 offline public-domain translations (WEB, KJV, Korean KRV, Hebrew WLC, Japanese).</li>
+          <li>4-color highlights, notes, 31,619 cross-references, PNG verse cards, PDF journal export, and 4 historic creeds.</li>
+        </ul>
+      </article>
+
+      <footer>
+        <a href="./">Home</a> · <a href="./manual.html">User Guide</a> ·
+        <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">Developer Blog</a><br />
+        © 2026 Kairos J. (Kairosys). All rights reserved.
+      </footer>
+    </div>
+  </main>
+
+  <script>
+    // Auto-detect browser language and share toggle state with index.html and manual.html.
+    (function () {
+      const STORAGE_KEY = 'me2bible_landing_lang';
+
+      function getInitialLang() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === 'ko' || saved === 'en') return saved;
+        } catch {}
+        const nav = (navigator.language || 'ko').toLowerCase();
+        return nav.startsWith('ko') ? 'ko' : 'en';
+      }
+
+      let currentLang = getInitialLang();
+
+      function applyLang(lang) {
+        currentLang = lang;
+        const isEn = lang === 'en';
+        document.documentElement.lang = lang;
+        document.title = isEn
+          ? "me2Bible What's New & Update History"
+          : '나도성경일독 (me2Bible) 업데이트 내역';
+        document.getElementById('log-ko').style.display = isEn ? 'none' : 'block';
+        document.getElementById('log-en').style.display = isEn ? 'block' : 'none';
+        document.getElementById('btn-home').textContent = isEn ? '← Home' : '← 홈';
+        document.getElementById('btn-lang-toggle').textContent = isEn ? '🌐 한국어' : '🌐 English';
+      }
+
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        const next = currentLang === 'ko' ? 'en' : 'ko';
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch {}
+        applyLang(next);
+      });
+
+      applyLang(currentLang);
+    })();
+  </script>
+</body>
+</html>

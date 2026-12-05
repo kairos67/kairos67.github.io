@@ -199,6 +199,9 @@
           <a class="btn btn-secondary" data-i18n="btnManual" href="./manual.html">
             📖 사용 매뉴얼
           </a>
+          <a class="btn btn-secondary" data-i18n="btnChangelog" href="./changelog.html">
+            📋 업데이트 내역
+          </a>
           <a class="btn btn-secondary" data-i18n="btnBlog" href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">
             개발자 블로그
           </a>
@@ -236,6 +239,7 @@
 
     <footer>
       <p>
+        <a href="./changelog.html" data-i18n="footChangelog">업데이트 내역</a> ·
         <a href="./privacy.html" data-i18n="footPrivacy">개인정보처리방침</a> ·
         <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer" data-i18n="footBlog">개발자 블로그</a> ·
         <a href="mailto:kairosys@gmail.com">kairosys@gmail.com</a>
@@ -250,14 +254,15 @@
       const STORAGE_KEY = 'me2bible_landing_lang';
       const dict = {
         ko: {
-          docTitle: '나도성경일독 (me2Bible v2.1) | 1년 1독 5+2 성경통독 동반자',
+          docTitle: '나도성경일독 (me2Bible v2.2) | 1년 1독 5+2 성경통독 동반자',
           toggle: '🌐 English',
-          badge: 'me2Bible v2.1 · Android & iPhone/Web',
+          badge: 'me2Bible v2.2 · Android & iPhone/Web',
           heroTitle: '나도성경일독',
           heroSub: '1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자',
           btnPlay: 'Google Play에서 다운로드',
           btnWeb: '🍎 iPhone / 웹에서 바로 열기',
           btnManual: '📖 사용 매뉴얼',
+          btnChangelog: '📋 업데이트 내역',
           btnBlog: '개발자 블로그',
           c1Title: '5+2 통독 리듬 & 52주표',
           c1Desc: '월~금 통독, 토요일 보충, 주일 예배 리듬과 안식일 스트릭 보호, 연간 통독 잔디로 지치지 않고 1독을 완주합니다.',
@@ -270,18 +275,20 @@
           iosHtml:
             '<strong>🍎 iPhone / iPad 무료 앱 설치 방법 (App Store 심사 없이 10초 설치):</strong><br />' +
             '1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.',
+          footChangelog: '업데이트 내역',
           footPrivacy: '개인정보처리방침',
           footBlog: '개발자 블로그',
         },
         en: {
-          docTitle: 'me2Bible v2.1 | 1-Year 5+2 Bible Reading Companion',
+          docTitle: 'me2Bible v2.2 | 1-Year 5+2 Bible Reading Companion',
           toggle: '🌐 한국어',
-          badge: 'me2Bible v2.1 · Android & iPhone/Web',
+          badge: 'me2Bible v2.2 · Android & iPhone/Web',
           heroTitle: 'me2Bible',
           heroSub: 'Finish reading the entire Bible in 1 year with a gentle 5+2 rhythm',
           btnPlay: 'Download on Google Play',
           btnWeb: '🍎 Open on iPhone / Web',
           btnManual: '📖 User Guide',
+          btnChangelog: "📋 What's New",
           btnBlog: 'Developer Blog',
           c1Title: '5+2 Rhythm & 52-Week Plan',
           c1Desc: '5 weekday readings, Saturday catch-up, Sunday worship, Sabbath-protected streaks, and an annual heatmap.',
@@ -294,6 +301,7 @@
           iosHtml:
             '<strong>🍎 Install Free on iPhone / iPad (10-Second Web App Setup):</strong><br />' +
             '1. Open <a href="./app/"><strong>me2Bible Web App</strong></a> in Safari → 2. Tap <strong>Share (↑)</strong> → 3. Choose <strong>Add to Home Screen</strong> to launch in full screen.',
+          footChangelog: "What's New",
           footPrivacy: 'Privacy Policy',
           footBlog: 'Developer Blog',
         },
