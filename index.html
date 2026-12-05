@@ -158,27 +158,48 @@
       text-decoration: none;
     }
     footer a:hover { text-decoration: underline; }
+    .top-lang-bar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 12px;
+    }
+    .lang-toggle {
+      cursor: pointer;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+    .lang-toggle:hover {
+      background: var(--pill);
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <div class="top-lang-bar">
+      <button type="button" class="lang-toggle" id="btn-lang-toggle">🌐 English</button>
+    </div>
     <section class="hero">
       <img class="icon" src="./assets/app_icon_512x512.png" alt="나도성경일독 아이콘" />
       <div class="hero-body">
-        <span class="badge">me2Bible v2.1 · Android &amp; iPhone/Web</span>
-        <h1>나도성경일독</h1>
-        <p class="subtitle">1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자</p>
+        <span class="badge" data-i18n="badge">me2Bible v2.1 · Android &amp; iPhone/Web</span>
+        <h1 data-i18n="heroTitle">나도성경일독</h1>
+        <p class="subtitle" data-i18n="heroSub">1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자</p>
         <div class="actions">
-          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-primary" data-i18n="btnPlay" href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">
             Google Play에서 다운로드
           </a>
-          <a class="btn btn-secondary" href="./app/">
+          <a class="btn btn-secondary" data-i18n="btnWeb" href="./app/">
             🍎 iPhone / 웹에서 바로 열기
           </a>
-          <a class="btn btn-secondary" href="./manual.html">
+          <a class="btn btn-secondary" data-i18n="btnManual" href="./manual.html">
             📖 사용 매뉴얼
           </a>
-          <a class="btn btn-secondary" href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">
+          <a class="btn btn-secondary" data-i18n="btnBlog" href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">
             개발자 블로그
           </a>
         </div>
@@ -191,36 +212,127 @@
 
     <section class="grid">
       <article class="card">
-        <h2>5+2 통독 리듬 &amp; 52주표</h2>
-        <p>월~금 통독, 토요일 보충, 주일 예배 리듬과 안식일 스트릭 보호, 연간 통독 잔디로 지치지 않고 1독을 완주합니다.</p>
+        <h2 data-i18n="c1Title">5+2 통독 리듬 &amp; 52주표</h2>
+        <p data-i18n="c1Desc">월~금 통독, 토요일 보충, 주일 예배 리듬과 안식일 스트릭 보호, 연간 통독 잔디로 지치지 않고 1독을 완주합니다.</p>
       </article>
       <article class="card">
-        <h2>5개 역본 오프라인 대조</h2>
-        <p>개역한글, WEB, KJV, 히브리어 원전(WLC), 일본어 구어역을 인터넷 없이 한 화면에서 나란히 대조합니다.</p>
+        <h2 data-i18n="c2Title">5개 역본 오프라인 대조</h2>
+        <p data-i18n="c2Desc">개역한글, WEB, KJV, 히브리어 원전(WLC), 일본어 구어역을 인터넷 없이 한 화면에서 나란히 대조합니다.</p>
       </article>
       <article class="card">
-        <h2>개관 · 묵상 · PDF 출판</h2>
-        <p>본문 전 [개관]으로 흐름을 잡고, Q1~Q4 묵상 기록을 1년 뒤 한 권의 PDF 일지로 출판할 수 있습니다.</p>
+        <h2 data-i18n="c3Title">개관 · 묵상 · PDF 출판</h2>
+        <p data-i18n="c3Desc">본문 전 [개관]으로 흐름을 잡고, Q1~Q4 묵상 기록을 1년 뒤 한 권의 PDF 일지로 출판할 수 있습니다.</p>
       </article>
       <article class="card">
-        <h2>관주 · 형광펜 · TTS · 신앙고백</h2>
-        <p>31,619건 관주, 4색 형광펜, 말씀 카드 공유, 연속 듣기(TTS)와 초대교회 4대 신앙고백을 담았습니다.</p>
+        <h2 data-i18n="c4Title">관주 · 형광펜 · TTS · 신앙고백</h2>
+        <p data-i18n="c4Desc">31,619건 관주, 4색 형광펜, 말씀 카드 공유, 연속 듣기(TTS)와 초대교회 4대 신앙고백을 담았습니다.</p>
       </article>
     </section>
 
-    <section class="notice">
+    <section class="notice" id="ios-notice">
       <strong>🍎 iPhone / iPad 무료 앱 설치 방법 (App Store 심사 없이 10초 설치):</strong><br />
       1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.
     </section>
 
     <footer>
       <p>
-        <a href="./privacy.html">개인정보처리방침</a> ·
-        <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">개발자 블로그</a> ·
+        <a href="./privacy.html" data-i18n="footPrivacy">개인정보처리방침</a> ·
+        <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer" data-i18n="footBlog">개발자 블로그</a> ·
         <a href="mailto:kairosys@gmail.com">kairosys@gmail.com</a>
       </p>
       <p>© 2026 Kairos J. (Kairosys). All rights reserved.</p>
     </footer>
   </div>
+
+  <script>
+    // Auto-detect browser language and support manual Korean/English toggle.
+    (function () {
+      const STORAGE_KEY = 'me2bible_landing_lang';
+      const dict = {
+        ko: {
+          docTitle: '나도성경일독 (me2Bible v2.1) | 1년 1독 5+2 성경통독 동반자',
+          toggle: '🌐 English',
+          badge: 'me2Bible v2.1 · Android & iPhone/Web',
+          heroTitle: '나도성경일독',
+          heroSub: '1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자',
+          btnPlay: 'Google Play에서 다운로드',
+          btnWeb: '🍎 iPhone / 웹에서 바로 열기',
+          btnManual: '📖 사용 매뉴얼',
+          btnBlog: '개발자 블로그',
+          c1Title: '5+2 통독 리듬 & 52주표',
+          c1Desc: '월~금 통독, 토요일 보충, 주일 예배 리듬과 안식일 스트릭 보호, 연간 통독 잔디로 지치지 않고 1독을 완주합니다.',
+          c2Title: '5개 역본 오프라인 대조',
+          c2Desc: '개역한글, WEB, KJV, 히브리어 원전(WLC), 일본어 구어역을 인터넷 없이 한 화면에서 나란히 대조합니다.',
+          c3Title: '개관 · 묵상 · PDF 출판',
+          c3Desc: '본문 전 [개관]으로 흐름을 잡고, Q1~Q4 묵상 기록을 1년 뒤 한 권의 PDF 일지로 출판할 수 있습니다.',
+          c4Title: '관주 · 형광펜 · TTS · 신앙고백',
+          c4Desc: '31,619건 관주, 4색 형광펜, 말씀 카드 공유, 연속 듣기(TTS)와 초대교회 4대 신앙고백을 담았습니다.',
+          iosHtml:
+            '<strong>🍎 iPhone / iPad 무료 앱 설치 방법 (App Store 심사 없이 10초 설치):</strong><br />' +
+            '1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.',
+          footPrivacy: '개인정보처리방침',
+          footBlog: '개발자 블로그',
+        },
+        en: {
+          docTitle: 'me2Bible v2.1 | 1-Year 5+2 Bible Reading Companion',
+          toggle: '🌐 한국어',
+          badge: 'me2Bible v2.1 · Android & iPhone/Web',
+          heroTitle: 'me2Bible',
+          heroSub: 'Finish reading the entire Bible in 1 year with a gentle 5+2 rhythm',
+          btnPlay: 'Download on Google Play',
+          btnWeb: '🍎 Open on iPhone / Web',
+          btnManual: '📖 User Guide',
+          btnBlog: 'Developer Blog',
+          c1Title: '5+2 Rhythm & 52-Week Plan',
+          c1Desc: '5 weekday readings, Saturday catch-up, Sunday worship, Sabbath-protected streaks, and an annual heatmap.',
+          c2Title: '5 Offline Bible Translations',
+          c2Desc: 'Compare WEB, KJV, Korean (KRV), Hebrew (WLC), and Japanese side-by-side completely offline.',
+          c3Title: 'Overview · Reflection · PDF Journal',
+          c3Desc: 'Track daily reflections and export your entire year of Bible study notes into a single PDF journal.',
+          c4Title: 'Cross-Refs · Highlights · TTS · Creeds',
+          c4Desc: '31,619 cross-references, 4-color highlights, shareable verse cards, calm 0.6s-pause TTS, and 4 historic creeds.',
+          iosHtml:
+            '<strong>🍎 Install Free on iPhone / iPad (10-Second Web App Setup):</strong><br />' +
+            '1. Open <a href="./app/"><strong>me2Bible Web App</strong></a> in Safari → 2. Tap <strong>Share (↑)</strong> → 3. Choose <strong>Add to Home Screen</strong> to launch in full screen.',
+          footPrivacy: 'Privacy Policy',
+          footBlog: 'Developer Blog',
+        },
+      };
+
+      function getInitialLang() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved === 'ko' || saved === 'en') return saved;
+        } catch {}
+        const nav = (navigator.language || 'ko').toLowerCase();
+        return nav.startsWith('ko') ? 'ko' : 'en';
+      }
+
+      let currentLang = getInitialLang();
+
+      function applyLang(lang) {
+        currentLang = lang;
+        const t = dict[lang] || dict.ko;
+        document.documentElement.lang = lang;
+        document.title = t.docTitle;
+        document.getElementById('btn-lang-toggle').textContent = t.toggle;
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (t[key]) el.textContent = t[key];
+        });
+        document.getElementById('ios-notice').innerHTML = t.iosHtml;
+      }
+
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        const next = currentLang === 'ko' ? 'en' : 'ko';
+        try {
+          localStorage.setItem(STORAGE_KEY, next);
+        } catch {}
+        applyLang(next);
+      });
+
+      applyLang(currentLang);
+    })();
+  </script>
 </body>
 </html>
