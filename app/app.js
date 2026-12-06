@@ -179,6 +179,96 @@ const CONFESSIONS_EN = [
   },
 ];
 
+const CONFESSIONS_ES = [
+  {
+    key: 'Apóstoles',
+    title: 'Credo de los Apóstoles',
+    ref: 'Credo Ecuménico Histórico',
+    body:
+      'Creo en Dios, Padre Todopoderoso,\n' +
+      'Creador del cielo y de la tierra,\n' +
+      'y en Jesucristo, su único Hijo, nuestro Señor,\n' +
+      'que fue concebido por obra del Espíritu Santo,\n' +
+      'nació de la virgen María,\n' +
+      'padeció bajo el poder de Poncio Pilato,\n' +
+      'fue crucificado, muerto y sepultado;\n' +
+      'descendió a los infiernos;\n' +
+      'al tercer día resucitó de entre los muertos;\n' +
+      'subió a los cielos y está sentado a la diestra de Dios Padre Todopoderoso;\n' +
+      'desde allí ha de venir a juzgar a los vivos y a los muertos.\n\n' +
+      'Creo en el Espíritu Santo,\n' +
+      'la santa Iglesia universal,\n' +
+      'la comunión de los santos,\n' +
+      'el perdón de los pecados,\n' +
+      'la resurrección de la carne\n' +
+      'y la vida perdurable. Amén.',
+  },
+  {
+    key: 'Padre Nuestro',
+    title: 'El Padre Nuestro',
+    ref: 'Mateo 6:9-13 (RV1909)',
+    body:
+      'Padre nuestro que estás en los cielos,\n' +
+      'santificado sea tu nombre.\n' +
+      'Venga tu reino.\n' +
+      'Sea hecha tu voluntad, como en el cielo, así también en la tierra.\n\n' +
+      'Danos hoy nuestro pan cotidiano.\n' +
+      'Y perdónanos nuestras deudas,\n' +
+      'como también nosotros perdonamos a nuestros deudores.\n' +
+      'Y no nos metas en tentación,\n' +
+      'mas líbranos del mal:\n\n' +
+      'porque tuyo es el reino, y el poder,\n' +
+      'y la gloria, por todos los siglos. Amén.',
+  },
+  {
+    key: '10 Mandam.',
+    title: 'Los Diez Mandamientos',
+    ref: 'Éxodo 20:3-17 (RV1909)',
+    body:
+      '1. No tendrás dioses ajenos delante de mí.\n\n' +
+      '2. No te harás imagen, ni ninguna semejanza de cosa que esté arriba en el cielo, ' +
+      'ni abajo en la tierra, ni en las aguas debajo de la tierra: ' +
+      'no te inclinarás a ellas, ni las honrarás.\n\n' +
+      '3. No tomarás el nombre de Jehová tu Dios en vano.\n\n' +
+      '4. Acuérdate del día del reposo, para santificarlo.\n\n' +
+      '5. Honra a tu padre y a tu madre.\n\n' +
+      '6. No matarás.\n\n' +
+      '7. No cometerás adulterio.\n\n' +
+      '8. No hurtarás.\n\n' +
+      '9. No hablarás contra tu prójimo falso testimonio.\n\n' +
+      '10. No codiciarás la casa de tu prójimo, ni cosa alguna de tu prójimo.',
+  },
+  {
+    key: 'Niceno',
+    title: 'Credo Niceno',
+    ref: 'Credo Niceno-Constantinopolitano (325/381)',
+    body:
+      'Creo en un solo Dios, Padre Todopoderoso,\n' +
+      'Creador del cielo y de la tierra,\n' +
+      'de todo lo visible y lo invisible.\n\n' +
+      'Creo en un solo Señor, Jesucristo, Hijo único de Dios,\n' +
+      'nacido del Padre antes de todos los siglos:\n' +
+      'Dios de Dios, Luz de Luz, Dios verdadero de Dios verdadero,\n' +
+      'engendrado, no creado, de la misma naturaleza del Padre,\n' +
+      'por quien todo fue hecho;\n\n' +
+      'que por nosotros, los hombres, y por nuestra salvación bajó del cielo,\n' +
+      'y por obra del Espíritu Santo se encarnó de María, la Virgen, y se hizo hombre;\n' +
+      'y por nuestra causa fue crucificado en tiempos de Poncio Pilato;\n' +
+      'padeció y fue sepultado,\n' +
+      'y resucitó al tercer día, según las Escrituras,\n' +
+      'y subió al cielo, y está sentado a la derecha del Padre;\n' +
+      'y de nuevo vendrá con gloria para juzgar a vivos y muertos,\n' +
+      'y su reino no tendrá fin.\n\n' +
+      'Creo en el Espíritu Santo, Señor y dador de vida,\n' +
+      'que procede del Padre y del Hijo,\n' +
+      'que con el Padre y el Hijo recibe una misma adoración y gloria,\n' +
+      'y que habló por los profetas.\n\n' +
+      'Creo en la Iglesia, que es una, santa, universal y apostólica.\n' +
+      'Confieso que hay un solo bautismo para el perdón de los pecados.\n' +
+      'Espero la resurrección de los muertos y la vida del mundo futuro. Amén.',
+  },
+];
+
 const HIGHLIGHT_COLORS = [
   { hex: '#FEF08A', darkHex: '#71651C', label: '노랑', labelEn: 'Yellow' },
   { hex: '#BBF7D0', darkHex: '#1F5C35', label: '초록', labelEn: 'Green' },
@@ -200,34 +290,58 @@ const TAB_TITLES_EN = [
   'Library & Settings',
 ];
 
+const TAB_TITLES_ES = [
+  'me2Bible · Hoy',
+  'Plan de 52 Semanas',
+  'Lectura Bíblica',
+  'Biblioteca y Ajustes',
+];
+
 const NAV_LABELS_KO = ['투데이', '52주표', '성경본문', '내서재·설정'];
 const NAV_LABELS_EN = ['Today', '52-Week', 'Bible', 'Library'];
+const NAV_LABELS_ES = ['Hoy', '52 Sem.', 'Biblia', 'Ajustes'];
 
-function isEnglish() {
+function getLang() {
   const mode = state.user?.lang || 'auto';
-  if (mode === 'en') return true;
-  if (mode === 'ko') return false;
+  if (mode === 'ko' || mode === 'en' || mode === 'es') return mode;
   const sysLang = (navigator.language || 'ko').toLowerCase();
-  return !sysLang.startsWith('ko');
+  if (sysLang.startsWith('ko')) return 'ko';
+  if (sysLang.startsWith('es')) return 'es';
+  return 'en';
 }
 
-function tr(ko, en) {
-  return isEnglish() ? en : ko;
+function isEnglish() {
+  return getLang() !== 'ko';
+}
+
+function tr(ko, en, es) {
+  const l = getLang();
+  if (l === 'es') return es || en;
+  if (l === 'en') return en;
+  return ko;
 }
 
 function getConfessions() {
-  return isEnglish() ? CONFESSIONS_EN : CONFESSIONS;
+  const l = getLang();
+  if (l === 'es') return CONFESSIONS_ES;
+  if (l === 'en') return CONFESSIONS_EN;
+  return CONFESSIONS;
 }
 
 function bookName(book) {
   if (!book) return '';
-  return isEnglish() ? (book.nameEn || book.nameKo) : book.nameKo;
+  const l = getLang();
+  if (l === 'es') return book.nameEs || book.nameEn || book.nameKo;
+  if (l === 'en') return book.nameEn || book.nameKo;
+  return book.nameKo;
 }
 
 function weekdayShort(weekdayNo) {
   const ko = ['', '월', '화', '수', '목', '금', '토', '일'];
   const en = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const list = isEnglish() ? en : ko;
+  const es = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const l = getLang();
+  const list = l === 'es' ? es : l === 'en' ? en : ko;
   return list[weekdayNo] || '';
 }
 
@@ -239,19 +353,29 @@ function scrollToTop() {
 
 function dayTitle(d) {
   if (!d) return '';
-  return isEnglish() && d.titleEn ? d.titleEn : (d.title || '');
+  const l = getLang();
+  if (l === 'es' && d.titleEs) return d.titleEs;
+  if (l === 'en' && d.titleEn) return d.titleEn;
+  return d.title || '';
 }
 
 function dayOverview(d) {
   if (!d) return '';
-  return isEnglish() && d.overviewEn ? d.overviewEn : (d.overview || '');
+  const l = getLang();
+  if (l === 'es' && d.overviewEs) return d.overviewEs;
+  if (l === 'en' && d.overviewEn) return d.overviewEn;
+  return d.overview || '';
 }
 
 function dayQ(d, num) {
   if (!d) return '';
+  const l = getLang();
+  const esKey = `q${num}Es`;
   const enKey = `q${num}En`;
   const koKey = `q${num}`;
-  return isEnglish() && d[enKey] ? d[enKey] : (d[koKey] || '');
+  if (l === 'es' && d[esKey]) return d[esKey];
+  if (l === 'en' && d[enKey]) return d[enKey];
+  return d[koKey] || '';
 }
 
 const state = {
@@ -274,9 +398,15 @@ const state = {
 };
 
 function loadUserState() {
-  const sysEn = !(navigator.language || 'ko').toLowerCase().startsWith('ko');
+  const sysCode = (navigator.language || 'ko').toLowerCase();
+  const initVersions = sysCode.startsWith('ko')
+    ? ['krv']
+    : sysCode.startsWith('es')
+      ? ['rv1909']
+      : ['web'];
   const fallback = {
     lang: 'auto',
+    ttsGender: 'auto', // 'auto' | 'male' | 'female'
     theme: 'papyrus',
     bodyFontSize: 17,
     overviewFontSize: 15,
@@ -285,7 +415,7 @@ function loadUserState() {
     startDate: null,
     readerBookNo: 1,
     readerChapter: 1,
-    activeVersions: sysEn ? ['web'] : ['krv'],
+    activeVersions: initVersions,
     hasCustomVersions: false,
     progress: {}, // key: `${roundNo}:${daySeq}` -> { done, ans1..4, memo }
     highlights: {}, // key: `${verseCode}` -> { color, note, bookNo, chapter, verse }
@@ -350,14 +480,19 @@ function stopSpeech() {
   state.speaking = false;
 }
 
-// Pick a natural-sounding voice for the target language when available.
+// Pick a natural-sounding voice matching the target language and preferred gender.
 function pickBestVoice(lang) {
   if (!('speechSynthesis' in window)) return null;
   const voices = window.speechSynthesis.getVoices() || [];
   const prefix = String(lang || 'ko-KR').slice(0, 2).toLowerCase();
   const candidates = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
   if (candidates.length === 0) return null;
-  const preferredKeywords = ['google', 'yuna', 'sora', 'natural', 'enhanced', 'neural'];
+
+  const prefGender = state.user?.ttsGender || 'auto';
+  const maleKw = ['male', 'hombre', 'man', 'jorge', 'diego', 'enrique', 'pablo', 'carlos', 'miguel', 'david', 'daniel', 'aaron', 'alex', 'arthur', 'james', 'koc', 'kod', 'hyunwoo', 'jinho', 'injoon', 'bongjin'];
+  const femaleKw = ['female', 'mujer', 'woman', 'monica', 'paulina', 'lucia', 'maria', 'elena', 'sofia', 'samantha', 'victoria', 'karen', 'yuna', 'sora', 'kob', 'ksm', 'ism', 'sunhi', 'jiyun'];
+  const preferredKeywords = ['google', 'natural', 'enhanced', 'neural', 'premium', 'yuna', 'sora'];
+
   const scoreVoice = (v) => {
     const name = String(v.name || '').toLowerCase();
     let score = 0;
@@ -365,6 +500,13 @@ function pickBestVoice(lang) {
       if (name.includes(kw)) score += 2;
     }
     if (!v.localService) score += 1;
+    if (prefGender === 'male') {
+      if (maleKw.some((kw) => name.includes(kw))) score += 10;
+      if (femaleKw.some((kw) => name.includes(kw))) score -= 5;
+    } else if (prefGender === 'female') {
+      if (femaleKw.some((kw) => name.includes(kw))) score += 10;
+      if (maleKw.some((kw) => name.includes(kw))) score -= 5;
+    }
     return score;
   };
   candidates.sort((a, b) => scoreVoice(b) - scoreVoice(a));
@@ -373,7 +515,7 @@ function pickBestVoice(lang) {
 
 function speakText(text, lang = 'ko-KR', onFinished = null) {
   if (!('speechSynthesis' in window)) {
-    showToast('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.');
+    showToast(tr('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.', 'Speech synthesis is not supported on this browser.', 'Este navegador no admite lectura por voz (TTS).'));
     return;
   }
   stopSpeech();
@@ -382,8 +524,8 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   utter.lang = lang;
   const bestVoice = pickBestVoice(lang);
   if (bestVoice) utter.voice = bestVoice;
-  utter.rate = 0.92;
-  utter.pitch = 0.98;
+  utter.rate = 0.94;
+  utter.pitch = 1.0;
   utter.onend = () => {
     if (token !== state.speechToken) return;
     const wasSpeaking = state.speaking;
@@ -439,8 +581,8 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
     const utter = new SpeechSynthesisUtterance(current.text);
     utter.lang = lang;
     if (bestVoice) utter.voice = bestVoice;
-    utter.rate = 0.92;
-    utter.pitch = 0.98;
+    utter.rate = 0.94;
+    utter.pitch = 1.0;
     utter.onend = () => {
       if (token !== state.speechToken) return;
       index += 1;
@@ -806,7 +948,7 @@ function renderToday(container) {
       stopSpeech();
       render();
     } else {
-      speakText(dayOverview(day), isEnglish() ? 'en-US' : 'ko-KR');
+      speakText(dayOverview(day), getLang() === 'es' ? 'es-US' : getLang() === 'en' ? 'en-US' : 'ko-KR');
     }
   });
 
@@ -1054,7 +1196,7 @@ async function renderBibleReader(container) {
       verseNo: vNo,
       text: byVerse.get(vNo)[primary] || '',
     }));
-    const langMap = { ko: 'ko-KR', en: 'en-US', ja: 'ja-JP', he: 'he-IL' };
+    const langMap = { ko: 'ko-KR', en: 'en-US', es: 'es-US', ja: 'ja-JP', he: 'he-IL' };
     const todayDay = state.planMap.get(state.daySeq);
     const todayEnd = computeTodayEndChapter(state.daySeq);
     speakVersesSequentially(verseItems, langMap[vMeta?.language] || 'ko-KR', () => {
@@ -1356,14 +1498,26 @@ function renderLibrary(container) {
       </div>`;
   } else {
     const curLang = state.user.lang || 'auto';
+    const curGender = state.user.ttsGender || 'auto';
     bodyHtml = `
       <div class="card">
-        <div class="card-title">${tr('앱 언어 / Language', 'Language / 앱 언어')}</div>
+        <div class="card-title">${tr('앱 언어 / Language / Idioma', 'Language / Idioma / 언어', 'Idioma / Language / 언어')}</div>
         <div class="seg-group">
-          <button class="seg-btn ${curLang === 'auto' ? 'active' : ''}" data-lang-pick="auto">자동 Auto</button>
+          <button class="seg-btn ${curLang === 'auto' ? 'active' : ''}" data-lang-pick="auto">Auto</button>
           <button class="seg-btn ${curLang === 'ko' ? 'active' : ''}" data-lang-pick="ko">한국어</button>
           <button class="seg-btn ${curLang === 'en' ? 'active' : ''}" data-lang-pick="en">English</button>
+          <button class="seg-btn ${curLang === 'es' ? 'active' : ''}" data-lang-pick="es">Español</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">${tr('성경 음성 듣기 (TTS)', 'Audio Voice (TTS)', 'Voz de Lectura (TTS)')}</div>
+        <div class="seg-group">
+          <button class="seg-btn ${curGender === 'auto' ? 'active' : ''}" data-gender-pick="auto">${tr('자동', 'Auto', 'Auto')}</button>
+          <button class="seg-btn ${curGender === 'male' ? 'active' : ''}" data-gender-pick="male">${tr('남성 우선', 'Male', 'Voz Masculina')}</button>
+          <button class="seg-btn ${curGender === 'female' ? 'active' : ''}" data-gender-pick="female">${tr('여성 우선', 'Female', 'Voz Femenina')}</button>
+        </div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.8rem">${tr('기기에 설치된 가장 자연스러운 음성(남성/여성)을 우선 선택합니다.', 'Prioritizes the most natural voice matching your preference on this device.', 'Prioriza la voz más natural disponible en tu dispositivo.')}</p>
       </div>
 
       <div class="card">
@@ -1401,7 +1555,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible')} Web/PWA v2.2.0</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.3.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:")} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
@@ -1414,8 +1568,17 @@ function renderLibrary(container) {
     btn.onclick = () => {
       state.user.lang = btn.dataset.langPick;
       if (!state.user.hasCustomVersions) {
-        state.user.activeVersions = isEnglish() ? ['web'] : ['krv'];
+        const l = getLang();
+        state.user.activeVersions = l === 'es' ? ['rv1909'] : l === 'en' ? ['web'] : ['krv'];
       }
+      saveUserState();
+      render();
+    };
+  });
+
+  container.querySelectorAll('[data-gender-pick]').forEach((btn) => {
+    btn.onclick = () => {
+      state.user.ttsGender = btn.dataset.genderPick;
       saveUserState();
       render();
     };
@@ -1518,9 +1681,10 @@ function renderLibrary(container) {
 }
 
 function render() {
-  const en = isEnglish();
-  document.getElementById('app-title').textContent = (en ? TAB_TITLES_EN : TAB_TITLES)[state.tab];
-  const navLabels = en ? NAV_LABELS_EN : NAV_LABELS_KO;
+  const l = getLang();
+  const titles = l === 'es' ? TAB_TITLES_ES : l === 'en' ? TAB_TITLES_EN : TAB_TITLES;
+  document.getElementById('app-title').textContent = titles[state.tab];
+  const navLabels = l === 'es' ? NAV_LABELS_ES : l === 'en' ? NAV_LABELS_EN : NAV_LABELS_KO;
   document.querySelectorAll('.nav-item').forEach((btn) => {
     const idx = Number(btn.dataset.tab);
     btn.classList.toggle('active', idx === state.tab);

@@ -344,7 +344,7 @@
       const dict = {
         ko: {
           docTitle: '나도성경일독 (me2Bible v2.2) | 1년 1독 5+2 성경통독 동반자',
-          toggle: '🌐 English',
+          toggle: '🌐 English / ES',
           badge: 'me2Bible v2.2 · Android & iPhone/Web',
           heroTitle: '나도성경일독',
           heroSub: '1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자',
@@ -375,7 +375,7 @@
         },
         en: {
           docTitle: 'me2Bible v2.2 | 1-Year 5+2 Bible Reading Companion',
-          toggle: '🌐 한국어',
+          toggle: '🌐 Español / 한국어',
           badge: 'me2Bible v2.2 · Android & iPhone/Web',
           heroTitle: 'me2Bible',
           heroSub: 'Finish reading the entire Bible in 1 year with a gentle 5+2 rhythm',
@@ -404,15 +404,48 @@
           videoShortTitle: '18-Second Summary (Shorts)',
           watchYoutube: 'Watch on YouTube ↗',
         },
+        es: {
+          docTitle: 'me2Bible v2.3 | Plan Bíblico en 1 Año (5+2)',
+          toggle: '🌐 한국어 / EN',
+          badge: 'me2Bible v2.3 · Android y iPhone/Web',
+          heroTitle: 'me2Bible',
+          heroSub: 'Lee toda la Biblia en 1 año con un ritmo suave de 5+2',
+          btnPlay: 'Descargar en Google Play',
+          btnWeb: '🍎 Abrir en iPhone / Web',
+          btnManual: '📖 Guía de Uso',
+          btnChangelog: '📋 Novedades',
+          btnBlog: 'Blog del Desarrollador',
+          c1Title: 'Ritmo 5+2 y Plan de 52 Semanas',
+          c1Desc: '5 días de lectura entre semana, sábado para ponerse al día, domingo de adoración y racha protegida en el día de reposo.',
+          c2Title: '6 Traducciones Bíblicas Sin Conexión',
+          c2Desc: 'Compara Reina-Valera 1909 (RV1909), WEB, KJV, Coreano, Hebreo (WLC) y Japonés lado a lado sin internet.',
+          c3Title: 'Panorama · Reflexión · Diario PDF',
+          c3Desc: 'Lee el panorama diario de 364 días, responde 4 preguntas de reflexión y exporta tu año completo en PDF.',
+          c4Title: 'Referencias · Resaltados · TTS · Credos',
+          c4Desc: '31,619 referencias cruzadas, resaltador de 4 colores, tarjetas para compartir, lectura por voz (TTS) y 4 credos históricos.',
+          iosHtml:
+            '<strong>🍎 Instalación gratuita en iPhone / iPad (10 segundos):</strong><br />' +
+            '1. Abre <a href="./app/"><strong>me2Bible Web App</strong></a> en Safari → 2. Toca <strong>Compartir (↑)</strong> → 3. Elige <strong>Agregar a inicio</strong> para usarla en pantalla completa.',
+          footChangelog: 'Novedades',
+          footPrivacy: 'Política de Privacidad',
+          footYoutube: 'Canal de YouTube',
+          footBlog: 'Blog del Desarrollador',
+          videoTitle: '🎬 Conoce me2Bible en Video',
+          videoLandTitle: 'Resumen Completo (25 seg)',
+          videoShortTitle: 'Resumen Rápido (Shorts 18 seg)',
+          watchYoutube: 'Ver en YouTube ↗',
+        },
       };
 
       function getInitialLang() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved === 'ko' || saved === 'en') return saved;
+          if (saved === 'ko' || saved === 'en' || saved === 'es') return saved;
         } catch {}
         const nav = (navigator.language || 'ko').toLowerCase();
-        return nav.startsWith('ko') ? 'ko' : 'en';
+        if (nav.startsWith('ko')) return 'ko';
+        if (nav.startsWith('es')) return 'es';
+        return 'en';
       }
 
       let currentLang = getInitialLang();
@@ -442,7 +475,8 @@
       }
 
       document.getElementById('btn-lang-toggle').addEventListener('click', () => {
-        const next = currentLang === 'ko' ? 'en' : 'ko';
+        const order = ['ko', 'en', 'es'];
+        const next = order[(order.indexOf(currentLang) + 1) % order.length];
         try {
           localStorage.setItem(STORAGE_KEY, next);
         } catch {}
