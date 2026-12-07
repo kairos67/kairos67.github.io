@@ -475,7 +475,7 @@ function getBgmAudio() {
   if (!bgmAudio) {
     bgmAudio = new Audio('./assets/calm_piano_loop.mp3');
     bgmAudio.loop = true;
-    bgmAudio.volume = 0.25;
+    bgmAudio.volume = 0.35;
   }
   return bgmAudio;
 }
@@ -802,11 +802,46 @@ async function fetchXrefs(bookNo) {
 }
 
 const HEART_MOOD_CATEGORIES = [
-  { icon: '🕊️', ko: '불안할 때', en: 'Anxious', es: 'Ansiedad', codes: [50004006, 50004007, 19091001] },
-  { icon: '🌿', ko: '지칠 때', en: 'Weary', es: 'Cansancio', codes: [23041010, 40011028, 23040031] },
-  { icon: '🙌', ko: '감사할 때', en: 'Grateful', es: 'Gratitud', codes: [52005016, 19100004, 19136001] },
-  { icon: '🙏', ko: '기도 전', en: 'Prayer', es: 'Oración', codes: [24033003, 40007007, 62005014] },
-  { icon: '🌙', ko: '잠들기 전', en: 'Sleep Peace', es: 'Descanso', codes: [19004008, 19121003, 20003024] },
+  {
+    icon: '🕊️', ko: '불안할 때', en: 'Anxious', es: 'Ansiedad',
+    codes: [
+      50004006, 50004007, 19091001, 19023004,
+      23026003, 43014027, 60005007, 19055022,
+      19056003, 6001009, 40006034, 55001007,
+    ],
+  },
+  {
+    icon: '🌿', ko: '지칠 때', en: 'Weary', es: 'Cansancio',
+    codes: [
+      23041010, 40011028, 23040031, 23040029,
+      19023001, 19023003, 47012009, 50004013,
+      19073026, 48006009, 19046001, 2033014,
+    ],
+  },
+  {
+    icon: '🙌', ko: '감사할 때', en: 'Grateful', es: 'Gratitud',
+    codes: [
+      52005016, 19100004, 19136001, 52005018,
+      19107001, 19118001, 51003015, 51003017,
+      19103002, 59001017, 19009001, 13016034,
+    ],
+  },
+  {
+    icon: '🙏', ko: '기도 전', en: 'Prayer', es: 'Oración',
+    codes: [
+      24033003, 40007007, 62005014, 41011024,
+      52005017, 19145018, 24029012, 45008026,
+      58004016, 59005016, 43015007, 19005003,
+    ],
+  },
+  {
+    icon: '🌙', ko: '잠들기 전', en: 'Sleep Peace', es: 'Descanso',
+    codes: [
+      19004008, 19121003, 20003024, 19127002,
+      19003005, 19091004, 19063006, 19121004,
+      19016008, 19023006, 19139018, 19037005,
+    ],
+  },
 ];
 
 const SHARE_CARD_STYLES = [
@@ -992,22 +1027,29 @@ function openCompletionShareCard(day) {
   showShareCardModal({ title, bodyText, subtitle });
 }
 
-async function showHeartMoodSheet(catIdx) {
+async function showHeartMoodSheet(catIdx, pageOffset = 0) {
   const cat = HEART_MOOD_CATEGORIES[catIdx];
   if (!cat) return;
   const lang = getLang();
   const versionId = lang === 'es' ? 'rv1909' : lang === 'en' ? 'web' : 'krv';
   const ttsLang = lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
 
+  const now = new Date();
+  const startOfYear = new Date(now.getFullYear(), 0, 1);
+  const dayIndex = Math.floor((now - startOfYear) / 86400000);
+  const dailyCodes = [0, 1, 2].map(
+    (i) => cat.codes[((dayIndex + pageOffset) * 3 + i) % cat.codes.length],
+  );
+
   openModal(`<div class="loading-box">${tr('말씀을 불러오는 중...', 'Loading verses...', 'Cargando versículos...')}</div>`);
 
-  const bookNos = [...new Set(cat.codes.map((c) => parseVerseCode(c).bookNo))];
+  const bookNos = [...new Set(dailyCodes.map((c) => parseVerseCode(c).bookNo))];
   await Promise.all([
     ...bookNos.map((bno) => fetchBook(versionId, bno)),
     ...(versionId !== 'krv' ? bookNos.map((bno) => fetchBook('krv', bno)) : []),
   ]);
 
-  const cards = cat.codes.map((code, i) => {
+  const cards = dailyCodes.map((code, i) => {
     const p = parseVerseCode(code);
     const book = state.meta.books.find((b) => b.bookNo === p.bookNo);
     const refStr = `${bookName(book) || p.bookNo} ${p.chapter}:${p.verse}`;
@@ -1019,7 +1061,10 @@ async function showHeartMoodSheet(catIdx) {
   });
 
   const html = `
-    <h2 class="card-title">${cat.icon} ${esc(tr(cat.ko, cat.en, cat.es))}</h2>
+    <div class="row-between" style="margin-bottom:10px">
+      <h2 class="card-title" style="margin:0">${cat.icon} ${esc(tr(cat.ko, cat.en, cat.es))}</h2>
+      <button class="btn btn-sm" id="btn-hv-more">🔄 ${tr('다른 말씀 보기', 'More Verses', 'Otros')}</button>
+    </div>
     ${cards
       .map(
         (item) => `
@@ -1037,6 +1082,8 @@ async function showHeartMoodSheet(catIdx) {
   `;
 
   openModal(html);
+
+  document.getElementById('btn-hv-more').onclick = () => showHeartMoodSheet(catIdx, pageOffset + 1);
 
   document.querySelectorAll('[data-hv-listen]').forEach((btn) => {
     btn.onclick = () => {
@@ -1925,7 +1972,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.4.0</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.4.1</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:")} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
