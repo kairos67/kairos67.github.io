@@ -1,6 +1,6 @@
 // Service Worker for me2Bible 2.0 PWA (caches app shell and read Bible chapters offline).
 
-const CACHE_NAME = 'me2bible-pwa-v6';
+const CACHE_NAME = 'me2bible-pwa-v7';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const SHELL_ASSETS = [
   './manifest.json',
   './data/meta.json',
   './data/plan.json',
+  './assets/calm_piano_loop.mp3',
   '../assets/app_icon_512x512.png',
 ];
 

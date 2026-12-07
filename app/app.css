@@ -458,6 +458,80 @@ textarea { min-height: 62px; resize: vertical; }
 .muted { color: var(--muted); font-size: 0.84rem; }
 .divider { height: 1px; background: var(--border); margin: 12px 0; }
 
+/* Heart Verses horizontal mood bar */
+.heart-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.heart-chip {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.bgm-on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Share Card Preview */
+.share-card-preview {
+  width: 100%;
+  max-width: 320px;
+  margin: 12px auto;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1.5px solid rgba(140, 90, 43, 0.35);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+
+.share-card-preview[data-card-style="papyrus"] {
+  background: #F4ECD8;
+  color: #3A2E1F;
+  border-color: rgba(140, 90, 43, 0.45);
+}
+
+.share-card-preview[data-card-style="white"] {
+  background: #FAFAF8;
+  color: #18181B;
+  border-color: rgba(59, 91, 219, 0.35);
+}
+
+.share-card-preview[data-card-style="night"] {
+  background: #181B24;
+  color: #F8FAFC;
+  border-color: rgba(251, 191, 36, 0.45);
+}
+
+.share-card-title {
+  font-size: 0.86rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.share-card-body {
+  font-size: 0.96rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  font-weight: 500;
+}
+
+.share-card-footer {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid currentColor;
+  border-top-color: rgba(128, 128, 128, 0.25);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+}
+
 /* Print / PDF journal formatting */
 @media print {
   .app-bar, .bottom-nav, .no-print { display: none !important; }

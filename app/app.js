@@ -407,6 +407,7 @@ function loadUserState() {
   const fallback = {
     lang: 'auto',
     ttsGender: 'auto', // 'auto' | 'male' | 'female'
+    ttsBgmEnabled: true,
     theme: 'papyrus',
     bodyFontSize: 17,
     overviewFontSize: 15,
@@ -468,6 +469,49 @@ function applyTheme() {
   document.documentElement.setAttribute('data-theme', state.user.theme || 'papyrus');
 }
 
+let bgmAudio = null;
+
+function getBgmAudio() {
+  if (!bgmAudio) {
+    bgmAudio = new Audio('./assets/calm_piano_loop.mp3');
+    bgmAudio.loop = true;
+    bgmAudio.volume = 0.25;
+  }
+  return bgmAudio;
+}
+
+function startBgmIfEnabled() {
+  if (!state.user?.ttsBgmEnabled) return;
+  try {
+    const audio = getBgmAudio();
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch {}
+}
+
+function stopBgm() {
+  if (!bgmAudio) return;
+  try {
+    bgmAudio.pause();
+    bgmAudio.currentTime = 0;
+  } catch {}
+}
+
+function toggleBgm() {
+  state.user.ttsBgmEnabled = !state.user.ttsBgmEnabled;
+  saveUserState();
+  if (state.speaking) {
+    if (state.user.ttsBgmEnabled) startBgmIfEnabled();
+    else stopBgm();
+  }
+  showToast(
+    state.user.ttsBgmEnabled
+      ? tr('🎹 TTS 피아노 배경음악이 켜졌습니다.', '🎹 Piano BGM enabled.', '🎹 Música de piano activada.')
+      : tr('🔇 TTS 배경음악이 꺼졌습니다.', '🔇 Piano BGM muted.', '🔇 Música de piano desactivada.'),
+  );
+  render();
+}
+
 function stopSpeech() {
   state.speechToken += 1;
   if (state.speechPauseTimer) {
@@ -477,6 +521,7 @@ function stopSpeech() {
   if ('speechSynthesis' in window) {
     window.speechSynthesis.cancel();
   }
+  stopBgm();
   state.speaking = false;
 }
 
@@ -529,13 +574,21 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   utter.onend = () => {
     if (token !== state.speechToken) return;
     const wasSpeaking = state.speaking;
+    stopBgm();
     state.speaking = false;
     render();
     if (wasSpeaking && typeof onFinished === 'function') {
       onFinished();
     }
   };
+  utter.onerror = () => {
+    if (token !== state.speechToken) return;
+    stopBgm();
+    state.speaking = false;
+    render();
+  };
   state.speaking = true;
+  startBgmIfEnabled();
   window.speechSynthesis.speak(utter);
   render();
 }
@@ -556,12 +609,14 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
   const token = state.speechToken;
   const bestVoice = pickBestVoice(lang);
   state.speaking = true;
+  startBgmIfEnabled();
   render();
 
   let index = 0;
   const speakNext = () => {
     if (token !== state.speechToken) return;
     if (index >= items.length) {
+      stopBgm();
       state.speaking = false;
       render();
       if (typeof onFinished === 'function') {
@@ -587,6 +642,7 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
       if (token !== state.speechToken) return;
       index += 1;
       if (index >= items.length) {
+        stopBgm();
         state.speaking = false;
         render();
         if (typeof onFinished === 'function') {
@@ -598,6 +654,7 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
     };
     utter.onerror = () => {
       if (token !== state.speechToken) return;
+      stopBgm();
       state.speaking = false;
       render();
     };
@@ -744,6 +801,276 @@ async function fetchXrefs(bookNo) {
   }
 }
 
+const HEART_MOOD_CATEGORIES = [
+  { icon: '🕊️', ko: '불안할 때', en: 'Anxious', es: 'Ansiedad', codes: [50004006, 50004007, 19091001] },
+  { icon: '🌿', ko: '지칠 때', en: 'Weary', es: 'Cansancio', codes: [23041010, 40011028, 23040031] },
+  { icon: '🙌', ko: '감사할 때', en: 'Grateful', es: 'Gratitud', codes: [52005016, 19100004, 19136001] },
+  { icon: '🙏', ko: '기도 전', en: 'Prayer', es: 'Oración', codes: [24033003, 40007007, 62005014] },
+  { icon: '🌙', ko: '잠들기 전', en: 'Sleep Peace', es: 'Descanso', codes: [19004008, 19121003, 20003024] },
+];
+
+const SHARE_CARD_STYLES = [
+  { key: 'papyrus', ko: '파피루스', en: 'Papyrus', es: 'Papiro', bg: '#F4ECD8', fg: '#3A2E1F', accent: '#8C5A2B' },
+  { key: 'white', ko: '모던 화이트', en: 'Modern White', es: 'Blanco', bg: '#FAFAF8', fg: '#18181B', accent: '#3B5BDB' },
+  { key: 'night', ko: '나이트 골드', en: 'Night Gold', es: 'Noche', bg: '#181B24', fg: '#F8FAFC', accent: '#FBBF24' },
+];
+
+function wrapCanvasLines(ctx, text, maxWidth) {
+  const lines = [];
+  for (const para of String(text || '').split('\n')) {
+    if (!para) {
+      lines.push('');
+      continue;
+    }
+    let line = '';
+    for (const ch of para) {
+      const test = line + ch;
+      if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+        lines.push(line);
+        line = ch;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+  }
+  return lines;
+}
+
+function renderShareCardPngBlob(style, title, bodyText, subtitle, brandText) {
+  return new Promise((resolve) => {
+    const width = 840;
+    const pad = 64;
+    const innerWidth = width - pad * 2;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+
+    ctx.font = '500 32px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const bodyLines = wrapCanvasLines(ctx, bodyText, innerWidth);
+    const bodyHeight = Math.max(1, bodyLines.length) * 52;
+    const height = Math.max(460, pad + 54 + bodyHeight + 110 + pad);
+
+    canvas.width = width;
+    canvas.height = height;
+
+    // Rounded background
+    ctx.fillStyle = style.bg;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, width, height, 36);
+    ctx.fill();
+
+    ctx.strokeStyle = style.accent;
+    ctx.globalAlpha = 0.4;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(8, 8, width - 16, height - 16, 30);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Title
+    ctx.fillStyle = style.accent;
+    ctx.font = '700 28px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    ctx.fillText(title, pad, pad + 26);
+
+    // Body
+    ctx.fillStyle = style.fg;
+    ctx.font = '500 32px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    let y = pad + 88;
+    for (const line of bodyLines) {
+      ctx.fillText(line, pad, y);
+      y += 52;
+    }
+
+    // Divider
+    const divY = height - pad - 56;
+    ctx.strokeStyle = style.accent;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(pad, divY);
+    ctx.lineTo(width - pad, divY);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // Footer
+    ctx.fillStyle = style.fg;
+    ctx.globalAlpha = 0.72;
+    ctx.font = '400 23px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    ctx.fillText(subtitle, pad, height - pad - 14);
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = style.accent;
+    ctx.font = '700 23px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    const bw = ctx.measureText(brandText).width;
+    ctx.fillText(brandText, width - pad - bw, height - pad - 14);
+
+    canvas.toBlob((blob) => resolve(blob), 'image/png');
+  });
+}
+
+function showShareCardModal({ title, bodyText, subtitle }) {
+  let styleIdx = 0;
+  const brandText = tr('📖 나도성경일독', '📖 me2Bible', '📖 me2Bible');
+
+  const drawModal = () => {
+    const st = SHARE_CARD_STYLES[styleIdx];
+    const chipsHtml = SHARE_CARD_STYLES.map(
+      (s, i) =>
+        `<button class="chip ${i === styleIdx ? 'selected' : ''}" data-cstyle="${i}">${esc(tr(s.ko, s.en, s.es))}</button>`,
+    ).join('');
+
+    openModal(`
+      <h2 class="card-title">${tr('말씀 · 완독 카드 공유', 'Share Verse & Streak Card', 'Compartir Tarjeta')}</h2>
+      <div class="row-wrap" style="justify-content:center">${chipsHtml}</div>
+      <div class="share-card-preview" data-card-style="${st.key}">
+        <div class="share-card-title" style="color:${st.accent}">${esc(title)}</div>
+        <div class="share-card-body">${esc(bodyText)}</div>
+        <div class="share-card-footer">
+          <span style="opacity:0.75">${esc(subtitle)}</span>
+          <strong style="color:${st.accent}">${esc(brandText)}</strong>
+        </div>
+      </div>
+      <div class="row-between" style="margin-top:12px">
+        <button class="btn" id="btn-card-text">${tr('📤 텍스트 공유', '📤 Share Text', '📤 Texto')}</button>
+        <button class="btn btn-primary" id="btn-card-png">${tr('🖼️ 이미지 저장(PNG)', '🖼️ Save PNG', '🖼️ Guardar PNG')}</button>
+      </div>
+    `);
+
+    document.querySelectorAll('[data-cstyle]').forEach((btn) => {
+      btn.onclick = () => {
+        styleIdx = Number(btn.dataset.cstyle);
+        drawModal();
+      };
+    });
+
+    document.getElementById('btn-card-text').onclick = () => {
+      const msg = `${title}\n\n${bodyText}\n— ${tr('나도성경일독 (me2Bible)', 'me2Bible (1-Year Bible Plan)')}\nhttps://kairos67.github.io/`;
+      if (navigator.share) {
+        navigator.share({ text: msg }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(msg);
+        showToast(tr('카드가 클립보드에 복사되었습니다.', 'Copied to clipboard.', 'Copiado al portapapeles.'));
+      }
+    };
+
+    document.getElementById('btn-card-png').onclick = async () => {
+      const stNow = SHARE_CARD_STYLES[styleIdx];
+      const blob = await renderShareCardPngBlob(stNow, title, bodyText, subtitle, brandText);
+      if (!blob) return;
+      const file = new File([blob], 'me2bible_card.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        navigator.share({ files: [file], title }).catch(() => {});
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'me2bible_card.png';
+      a.click();
+      showToast(tr('카드 이미지(PNG)가 저장되었습니다.', 'Card image saved.', 'Imagen PNG guardada.'));
+    };
+  };
+
+  drawModal();
+}
+
+function openCompletionShareCard(day) {
+  const roundNo = state.user.currentRound;
+  const completed = getCompletedSet(roundNo);
+  const streak = computeStreak(roundNo);
+  const annualPct = ((completed.size / 364) * 100).toFixed(1);
+  const title = tr(
+    `🎉 제${roundNo}독 · ${day.weekNo}주 ${day.weekdayLabel} 완독!`,
+    `🎉 Round ${roundNo} · Wk ${day.weekNo} ${weekdayShort(day.weekdayNo)} Complete!`,
+    `🎉 Lectura ${roundNo} · Sem ${day.weekNo} ${weekdayShort(day.weekdayNo)} ¡Completado!`,
+  );
+  const bodyText = tr(
+    `${dayTitle(day)}\n🔥 연속 ${streak}일 달성 · 연간 ${annualPct}% (${completed.size}/364일)`,
+    `${dayTitle(day)}\n🔥 ${streak}-day streak · Annual ${annualPct}% (${completed.size}/364d)`,
+    `${dayTitle(day)}\n🔥 Racha de ${streak}d · Anual ${annualPct}% (${completed.size}/364d)`,
+  );
+  const subtitle = tr('나도성경일독 · 5+2 성경통독', 'me2Bible · 5+2 Bible Plan', 'me2Bible · Plan 5+2');
+  showShareCardModal({ title, bodyText, subtitle });
+}
+
+async function showHeartMoodSheet(catIdx) {
+  const cat = HEART_MOOD_CATEGORIES[catIdx];
+  if (!cat) return;
+  const lang = getLang();
+  const versionId = lang === 'es' ? 'rv1909' : lang === 'en' ? 'web' : 'krv';
+  const ttsLang = lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
+
+  openModal(`<div class="loading-box">${tr('말씀을 불러오는 중...', 'Loading verses...', 'Cargando versículos...')}</div>`);
+
+  const bookNos = [...new Set(cat.codes.map((c) => parseVerseCode(c).bookNo))];
+  await Promise.all([
+    ...bookNos.map((bno) => fetchBook(versionId, bno)),
+    ...(versionId !== 'krv' ? bookNos.map((bno) => fetchBook('krv', bno)) : []),
+  ]);
+
+  const cards = cat.codes.map((code, i) => {
+    const p = parseVerseCode(code);
+    const book = state.meta.books.find((b) => b.bookNo === p.bookNo);
+    const refStr = `${bookName(book) || p.bookNo} ${p.chapter}:${p.verse}`;
+    const bData = state.bookCache.get(`${versionId}:${p.bookNo}`) || state.bookCache.get(`krv:${p.bookNo}`);
+    const chRows = bData ? bData[String(p.chapter)] || [] : [];
+    const found = chRows.find(([vNo]) => vNo === p.verse);
+    const text = found ? found[1] : '';
+    return { code, p, refStr, text, idx: i };
+  });
+
+  const html = `
+    <h2 class="card-title">${cat.icon} ${esc(tr(cat.ko, cat.en, cat.es))}</h2>
+    ${cards
+      .map(
+        (item) => `
+      <div class="card" style="margin-bottom:10px">
+        <div style="font-weight:700;font-size:0.86rem;color:var(--primary);margin-bottom:4px">${esc(item.refStr)}</div>
+        <div style="font-size:0.93rem;line-height:1.58;margin-bottom:8px">${esc(item.text)}</div>
+        <div class="row-wrap">
+          <button class="btn btn-sm" data-hv-listen="${item.idx}">🔊 ${tr('듣기', 'Listen', 'Escuchar')}</button>
+          <button class="btn btn-sm" data-hv-share="${item.idx}">🖼️ ${tr('카드 공유', 'Share', 'Compartir')}</button>
+          <button class="btn btn-sm" data-hv-open="${item.idx}">📖 ${tr('본문 보기', 'Open', 'Abrir')}</button>
+        </div>
+      </div>`,
+      )
+      .join('')}
+  `;
+
+  openModal(html);
+
+  document.querySelectorAll('[data-hv-listen]').forEach((btn) => {
+    btn.onclick = () => {
+      const item = cards[Number(btn.dataset.hvListen)];
+      if (item && item.text) speakText(item.text, ttsLang);
+    };
+  });
+
+  document.querySelectorAll('[data-hv-share]').forEach((btn) => {
+    btn.onclick = () => {
+      const item = cards[Number(btn.dataset.hvShare)];
+      if (!item) return;
+      showShareCardModal({
+        title: item.refStr,
+        bodyText: item.text,
+        subtitle: tr('나도성경일독 · 마음의 말씀', 'me2Bible · Heart Verse', 'me2Bible · Versículo del Día'),
+      });
+    };
+  });
+
+  document.querySelectorAll('[data-hv-open]').forEach((btn) => {
+    btn.onclick = () => {
+      const item = cards[Number(btn.dataset.hvOpen)];
+      if (!item) return;
+      state.user.readerBookNo = item.p.bookNo;
+      state.user.readerChapter = item.p.chapter;
+      saveUserState();
+      state.tab = 2;
+      closeModal();
+      render();
+    };
+  });
+}
+
 function showConfessionSheet(initialIdx = 0) {
   state.confessionIdx = initialIdx;
   const renderSheet = () => {
@@ -849,6 +1176,16 @@ function renderToday(container) {
       ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage")}</button>`
       : '';
 
+  const heartBarHtml = `
+    <div class="card">
+      <div style="font-weight:700;font-size:0.84rem;color:var(--primary);margin-bottom:8px">${tr('💛 지금 내 마음에 필요한 말씀', '💛 Verses for Your Heart Right Now', '💛 Versículos para Tu Corazón Hoy')}</div>
+      <div class="heart-bar">
+        ${HEART_MOOD_CATEGORIES.map((c, idx) => `<button class="chip heart-chip" data-heart-idx="${idx}">${c.icon} ${esc(tr(c.ko, c.en, c.es))}</button>`).join('')}
+      </div>
+    </div>`;
+
+  const bgmOn = !!state.user.ttsBgmEnabled;
+
   container.innerHTML = `
     ${topBanner}
     <div class="card">
@@ -868,10 +1205,13 @@ function renderToday(container) {
       </div>
     </div>
 
+    ${heartBarHtml}
+
     <div class="card">
       <div class="row-between">
         <span class="card-title" style="margin:0">${tr('오늘의 성경 개관', "Today's Overview")}</span>
         <div class="row-wrap">
+          <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵 BGM' : '🔇 BGM'}</button>
           <button class="btn btn-sm" id="btn-tts-overview">${state.speaking ? tr('⏹ 중지', '⏹ Stop') : tr('🔊 듣기', '🔊 Listen')}</button>
           <button class="btn btn-sm" id="btn-toggle-overview">${state.overviewExpanded ? tr('접기', 'Hide') : tr('펼치기', 'Show')}</button>
         </div>
@@ -898,6 +1238,7 @@ function renderToday(container) {
         <button class="btn btn-full ${prog.done ? '' : 'btn-primary'}" id="btn-toggle-done">
           ${prog.done ? tr('✅ 완독 완료 (취소하려면 터치)', '✅ Completed (Tap to Undo)') : tr('오늘 말씀 완독 스탬프 찍기', 'Stamp Today Complete')}
         </button>
+        ${prog.done ? `<button class="btn btn-primary btn-full" id="btn-share-complete" style="margin-top:8px">${tr('🎉 완독 인증카드 공유', '🎉 Share Streak Card', '🎉 Compartir Tarjeta')}</button>` : ''}
       </div>
     </div>
   `;
@@ -938,6 +1279,12 @@ function renderToday(container) {
     }
   });
 
+  container.querySelectorAll('[data-heart-idx]').forEach((el) => {
+    el.addEventListener('click', () => showHeartMoodSheet(Number(el.dataset.heartIdx)));
+  });
+
+  document.getElementById('btn-toggle-bgm')?.addEventListener('click', toggleBgm);
+
   document.getElementById('btn-toggle-overview')?.addEventListener('click', () => {
     state.overviewExpanded = !state.overviewExpanded;
     render();
@@ -974,8 +1321,13 @@ function renderToday(container) {
   document.getElementById('btn-toggle-done')?.addEventListener('click', () => {
     const nextDone = !prog.done;
     setDayProgress(roundNo, day.daySeq, { done: nextDone });
-    showToast(nextDone ? '수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊' : '읽음 상태가 취소되었습니다.');
+    showToast(nextDone ? tr('수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊', "Well done! Today's reading is stamped complete. 😊") : tr('읽음 상태가 취소되었습니다.', 'Completion status removed.'));
     render();
+    if (nextDone) openCompletionShareCard(day);
+  });
+
+  document.getElementById('btn-share-complete')?.addEventListener('click', () => {
+    openCompletionShareCard(day);
   });
 }
 
@@ -1134,12 +1486,14 @@ async function renderBibleReader(container) {
     )
     .join('');
 
+  const bgmOn = !!state.user.ttsBgmEnabled;
   container.innerHTML = `
     <div class="row-between" style="margin-bottom:8px">
       <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${isEnglish() ? chapter : `${chapter}장`} ▾</button>
       <div class="row-wrap">
         <button class="btn btn-sm" id="btn-prev-ch">‹</button>
         <button class="btn btn-sm" id="btn-next-ch">›</button>
+        <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm-reader" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵' : '🔇'}</button>
         <button class="btn btn-sm" id="btn-tts-ch">${state.speaking ? '⏹' : '🔊'}</button>
       </div>
     </div>
@@ -1150,6 +1504,7 @@ async function renderBibleReader(container) {
   document.getElementById('btn-pick-book').onclick = () => showBookPicker(books, book);
   document.getElementById('btn-prev-ch').onclick = () => moveChapter(-1, books);
   document.getElementById('btn-next-ch').onclick = () => moveChapter(1, books);
+  document.getElementById('btn-toggle-bgm-reader').onclick = toggleBgm;
   container.querySelectorAll('[data-vid]').forEach((btn) => {
     btn.onclick = () => {
       const vid = btn.dataset.vid;
@@ -1356,7 +1711,10 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
     </div>
     <input type="text" id="inp-hl-note" value="${esc(existing.note)}" placeholder="${tr('구절 한줄 메모...', 'Add a quick note...')}" />
     <div class="row-between" style="margin-top:10px">
-      <button class="btn btn-sm" id="btn-share-verse">${tr('말씀 공유', 'Share Verse')}</button>
+      <div class="row-wrap">
+        <button class="btn btn-sm" id="btn-share-verse">${tr('말씀 공유', 'Share Verse')}</button>
+        <button class="btn btn-sm" id="btn-card-verse">🖼️ ${tr('말씀 카드', 'Verse Card', 'Tarjeta')}</button>
+      </div>
       <button class="btn btn-primary btn-sm" id="btn-save-hl">${tr('저장', 'Save')}</button>
     </div>
     <div class="divider"></div>
@@ -1406,6 +1764,14 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
       navigator.clipboard.writeText(shareMsg);
       showToast(tr('구절이 클립보드에 복사되었습니다.', 'Verse copied to clipboard.'));
     }
+  };
+
+  document.getElementById('btn-card-verse').onclick = () => {
+    showShareCardModal({
+      title: `${bookName(book)} ${chapter}:${vNo}`,
+      bodyText: text,
+      subtitle: tr('나도성경일독 · 오늘의 말씀', 'me2Bible · Daily Verse', 'me2Bible · Versículo'),
+    });
   };
 
   document.querySelectorAll('[data-jump]').forEach((btn) => {
@@ -1517,6 +1883,10 @@ function renderLibrary(container) {
           <button class="seg-btn ${curGender === 'male' ? 'active' : ''}" data-gender-pick="male">${tr('남성 우선', 'Male', 'Voz Masculina')}</button>
           <button class="seg-btn ${curGender === 'female' ? 'active' : ''}" data-gender-pick="female">${tr('여성 우선', 'Female', 'Voz Femenina')}</button>
         </div>
+        <div class="row-between" style="margin-top:10px">
+          <span style="font-size:0.86rem;font-weight:600">${tr('🎹 낭독 시 잔잔한 피아노 배경음악', '🎹 Calm Piano BGM during TTS', '🎹 Música de piano al escuchar')}</span>
+          <button class="btn btn-sm ${state.user.ttsBgmEnabled ? 'btn-primary' : ''}" id="btn-setting-bgm">${state.user.ttsBgmEnabled ? 'ON' : 'OFF'}</button>
+        </div>
         <p class="muted" style="margin:6px 0 0;font-size:0.8rem">${tr('기기에 설치된 가장 자연스러운 음성(남성/여성)을 우선 선택합니다.', 'Prioritizes the most natural voice matching your preference on this device.', 'Prioriza la voz más natural disponible en tu dispositivo.')}</p>
       </div>
 
@@ -1555,7 +1925,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.3.0</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.4.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:")} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
@@ -1583,6 +1953,8 @@ function renderLibrary(container) {
       render();
     };
   });
+
+  document.getElementById('btn-setting-bgm')?.addEventListener('click', toggleBgm);
 
   container.querySelectorAll('[data-lseg]').forEach((btn) => {
     btn.onclick = () => {
