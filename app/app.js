@@ -408,6 +408,26 @@ function bookName(book) {
   return book.nameKo;
 }
 
+function versionShortName(v) {
+  if (!v) return '';
+  switch (v.versionId) {
+    case 'krv':
+      return tr('개역한글', 'KRV', 'KRV', '韓国語');
+    case 'web':
+      return 'WEB';
+    case 'kjv':
+      return 'KJV';
+    case 'rv1909':
+      return 'RV1909';
+    case 'wlc':
+      return tr('히브리어', 'Hebrew', 'Hebreo', 'ヘブライ語');
+    case 'jpn_kougo':
+      return tr('일본어구어역', 'Japanese', 'Japonés', '口語訳聖書');
+    default:
+      return v.shortName || v.versionId;
+  }
+}
+
 function weekdayShort(weekdayNo) {
   const ko = ['', '월', '화', '수', '목', '금', '토', '일'];
   const en = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
@@ -1291,7 +1311,7 @@ function renderToday(container) {
     day.weekdayNo === 7
       ? `
       <div class="divider"></div>
-      <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${tr('주일 예배 · 신앙고백', 'Sunday Worship · Creeds')}</div>
+      <div style="font-weight:700;font-size:0.86rem;margin-bottom:6px">${tr('주일 예배 · 신앙고백', 'Sunday Worship · Creeds', 'Culto Dominical · Credos', '主日礼拝・信仰告白')}</div>
       <div class="row-wrap">
         ${confessionsList.map((c, idx) => `<button class="chip" data-open-conf="${idx}">${esc(c.key)}</button>`).join('')}
       </div>`
@@ -1299,7 +1319,7 @@ function renderToday(container) {
 
   const readingAction =
     !day.isBufferDay && day.startVerseCode > 0
-      ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage")}</button>`
+      ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage", '📖 Leer Pasaje de Hoy', '📖 今日の聖書本文を読む')}</button>`
       : '';
 
   const heartBarHtml = `
@@ -1317,17 +1337,17 @@ function renderToday(container) {
     <div class="card">
       <div class="row-between">
         <div class="row-wrap">
-          <span class="chip">${isEnglish() ? `Round ${roundNo} · Wk ${day.weekNo} ${esc(weekdayShort(day.weekdayNo))}` : `제${roundNo}독 · ${day.weekNo}주 ${esc(day.weekdayLabel)}`}</span>
-          <span class="chip">${isEnglish() ? `🔥 Streak ${streak}d` : `🔥 연속 ${streak}일`}</span>
+          <span class="chip">${tr(`제${roundNo}독 · ${day.weekNo}주 ${day.weekdayLabel}`, `Round ${roundNo} · Wk ${day.weekNo} ${weekdayShort(day.weekdayNo)}`, `Lectura ${roundNo} · Sem ${day.weekNo} ${weekdayShort(day.weekdayNo)}`, `第${roundNo}読 · 第${day.weekNo}週 ${weekdayShort(day.weekdayNo)}`)}</span>
+          <span class="chip">${tr(`🔥 연속 ${streak}일`, `🔥 Streak ${streak}d`, `🔥 Racha ${streak}d`, `🔥 連続 ${streak}日`)}</span>
         </div>
         <span class="chip selected">${weekPct}%</span>
       </div>
       <h2 style="margin:10px 0 6px;font-size:1.05rem">${esc(dayTitle(day))}</h2>
       <div class="weekday-strip">${stripHtml}</div>
       <div class="row-between">
-        <button class="btn btn-sm" id="btn-prev-day" ${day.daySeq <= 1 ? 'disabled' : ''}>${tr('‹ 이전일', '‹ Prev')}</button>
-        <span class="muted">${isEnglish() ? `Day ${day.daySeq} / 364` : `${day.daySeq} / 364일차`}</span>
-        <button class="btn btn-sm" id="btn-next-day" ${day.daySeq >= 364 ? 'disabled' : ''}>${tr('다음일 ›', 'Next ›')}</button>
+        <button class="btn btn-sm" id="btn-prev-day" ${day.daySeq <= 1 ? 'disabled' : ''}>${tr('‹ 이전일', '‹ Prev', '‹ Ant.', '‹ 前日')}</button>
+        <span class="muted">${tr(`${day.daySeq} / 364일차`, `Day ${day.daySeq} / 364`, `Día ${day.daySeq} / 364`, `${day.daySeq} / 364日目`)}</span>
+        <button class="btn btn-sm" id="btn-next-day" ${day.daySeq >= 364 ? 'disabled' : ''}>${tr('다음일 ›', 'Next ›', 'Sig. ›', '翌日 ›')}</button>
       </div>
     </div>
 
@@ -1335,11 +1355,11 @@ function renderToday(container) {
 
     <div class="card">
       <div class="row-between">
-        <span class="card-title" style="margin:0">${tr('오늘의 성경 개관', "Today's Overview")}</span>
+        <span class="card-title" style="margin:0">${tr('오늘의 성경 개관', "Today's Overview", 'Panorama de Hoy', '今日の聖書概観')}</span>
         <div class="row-wrap">
-          <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵 BGM' : '🔇 BGM'}</button>
-          <button class="btn btn-sm" id="btn-tts-overview">${state.speaking ? tr('⏹ 중지', '⏹ Stop') : tr('🔊 듣기', '🔊 Listen')}</button>
-          <button class="btn btn-sm" id="btn-toggle-overview">${state.overviewExpanded ? tr('접기', 'Hide') : tr('펼치기', 'Show')}</button>
+          <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM', 'Piano BGM', 'ピアノBGM')}">${bgmOn ? '🎵 BGM' : '🔇 BGM'}</button>
+          <button class="btn btn-sm" id="btn-tts-overview">${state.speaking ? tr('⏹ 중지', '⏹ Stop', '⏹ Parar', '⏹ 停止') : tr('🔊 듣기', '🔊 Listen', '🔊 Escuchar', '🔊 聴く')}</button>
+          <button class="btn btn-sm" id="btn-toggle-overview">${state.overviewExpanded ? tr('접기', 'Hide', 'Ocultar', '閉じる') : tr('펼치기', 'Show', 'Mostrar', '開く')}</button>
         </div>
       </div>
       ${
@@ -1353,18 +1373,18 @@ function renderToday(container) {
     ${readingAction}
 
     <div class="card">
-      <div class="card-title">${tr('묵상 워크북', "Today's Reflection")}</div>
-      ${day.q1 ? `<label class="q-label">Q1. ${esc(dayQ(day, 1))}</label><textarea data-q="ans1" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans1)}</textarea>` : ''}
-      ${day.q2 ? `<label class="q-label">Q2. ${esc(dayQ(day, 2))}</label><textarea data-q="ans2" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans2)}</textarea>` : ''}
-      ${day.q3 ? `<label class="q-label">Q3. ${esc(dayQ(day, 3))}</label><textarea data-q="ans3" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans3)}</textarea>` : ''}
-      ${day.q4 ? `<label class="q-label">Q4. ${esc(dayQ(day, 4))}</label><textarea data-q="ans4" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...')}">${esc(prog.ans4)}</textarea>` : ''}
-      <label class="q-label">${tr('자유 묵상 메모', 'Free Reflection Note')}</label>
-      <textarea data-q="memo" placeholder="${tr('오늘 받은 은혜와 기도를 기록하세요', 'Write your prayers and notes...')}">${esc(prog.memo)}</textarea>
+      <div class="card-title">${tr('묵상 워크북', "Today's Reflection", 'Reflexión de Hoy', '今日の黙想ワークブック')}</div>
+      ${day.q1 ? `<label class="q-label">Q1. ${esc(dayQ(day, 1))}</label><textarea data-q="ans1" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...', 'Escribe tu reflexión...', '黙想の内容を記録...')}">${esc(prog.ans1)}</textarea>` : ''}
+      ${day.q2 ? `<label class="q-label">Q2. ${esc(dayQ(day, 2))}</label><textarea data-q="ans2" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...', 'Escribe tu reflexión...', '黙想の内容を記録...')}">${esc(prog.ans2)}</textarea>` : ''}
+      ${day.q3 ? `<label class="q-label">Q3. ${esc(dayQ(day, 3))}</label><textarea data-q="ans3" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...', 'Escribe tu reflexión...', '黙想の内容を記録...')}">${esc(prog.ans3)}</textarea>` : ''}
+      ${day.q4 ? `<label class="q-label">Q4. ${esc(dayQ(day, 4))}</label><textarea data-q="ans4" placeholder="${tr('묵상 내용을 기록하세요', 'Write your reflection...', 'Escribe tu reflexión...', '黙想の内容を記録...')}">${esc(prog.ans4)}</textarea>` : ''}
+      <label class="q-label">${tr('자유 묵상 메모', 'Free Reflection Note', 'Nota Libre', '自由黙想メモ')}</label>
+      <textarea data-q="memo" placeholder="${tr('오늘 받은 은혜와 기도를 기록하세요', 'Write your prayers and notes...', 'Escribe tus oraciones...', '祈りや感想を記録...')}">${esc(prog.memo)}</textarea>
       <div style="margin-top:12px">
         <button class="btn btn-full ${prog.done ? '' : 'btn-primary'}" id="btn-toggle-done">
-          ${prog.done ? tr('✅ 완독 완료 (취소하려면 터치)', '✅ Completed (Tap to Undo)') : tr('오늘 말씀 완독 스탬프 찍기', 'Stamp Today Complete')}
+          ${prog.done ? tr('✅ 완독 완료 (취소하려면 터치)', '✅ Completed (Tap to Undo)', '✅ Completado', '✅ 完読済み（タップで取消）') : tr('오늘 말씀 완독 스탬프 찍기', 'Stamp Today Complete', 'Marcar Completado', '今日の箇所を完読スタンプ')}
         </button>
-        ${prog.done ? `<button class="btn btn-primary btn-full" id="btn-share-complete" style="margin-top:8px">${tr('🎉 완독 인증카드 공유', '🎉 Share Streak Card', '🎉 Compartir Tarjeta')}</button>` : ''}
+        ${prog.done ? `<button class="btn btn-primary btn-full" id="btn-share-complete" style="margin-top:8px">${tr('🎉 완독 인증카드 공유', '🎉 Share Streak Card', '🎉 Compartir Tarjeta', '🎉 完読カードを共有')}</button>` : ''}
       </div>
     </div>
   `;
@@ -1465,7 +1485,7 @@ function renderPlan(container) {
   const streak = computeStreak(roundNo);
 
   const roundOptions = rounds
-    .map((r) => `<option value="${r}" ${r === roundNo ? 'selected' : ''}>${isEnglish() ? `Round ${r}` : `제${r}독`}</option>`)
+    .map((r) => `<option value="${r}" ${r === roundNo ? 'selected' : ''}>${tr(`제${r}독`, `Round ${r}`, `Lectura ${r}`, `第${r}読`)}</option>`)
     .join('');
 
   let heatmapHtml = '';
@@ -1479,7 +1499,7 @@ function renderPlan(container) {
         const cls = ['hm-cell'];
         if (d >= 5) cls.push('weekend');
         if (done) cls.push('done');
-        cells.push(`<div class="${cls.join(' ')}" title="${isEnglish() ? `Wk ${w + 1} Day ${d + 1}` : `${w + 1}주 ${d + 1}일차`}"></div>`);
+        cells.push(`<div class="${cls.join(' ')}" title="${tr(`${w + 1}주 ${d + 1}일차`, `Wk ${w + 1} Day ${d + 1}`, `Sem ${w + 1} Día ${d + 1}`, `第${w + 1}週 ${d + 1}日目`)}"></div>`);
       }
       cols.push(`<div class="hm-col">${cells.join('')}</div>`);
     }
@@ -1496,8 +1516,8 @@ function renderPlan(container) {
     if (state.onlyIncomplete && doneCount === 7) continue;
     weeks.push(`
       <div class="week-card ${doneCount === 7 ? 'done' : ''}" data-week="${w}">
-        <div style="font-weight:700;font-size:0.9rem">${isEnglish() ? `Wk ${w}` : `${w}주`}</div>
-        <div class="muted" style="font-size:0.78rem">${isEnglish() ? `${doneCount}/7d` : `${doneCount}/7일`}</div>
+        <div style="font-weight:700;font-size:0.9rem">${tr(`${w}주`, `Wk ${w}`, `Sem ${w}`, `第${w}週`)}</div>
+        <div class="muted" style="font-size:0.78rem">${tr(`${doneCount}/7일`, `${doneCount}/7d`, `${doneCount}/7d`, `${doneCount}/7日`)}</div>
       </div>`);
   }
 
@@ -1506,17 +1526,17 @@ function renderPlan(container) {
       <div class="row-between">
         <select id="sel-round" style="width:auto;font-weight:700">${roundOptions}</select>
         <div class="row-wrap">
-          ${roundNo > 1 && completed.size === 0 ? `<button class="btn btn-sm" id="btn-undo-round">${tr('↩ 이전', '↩ Back')}</button>` : ''}
-          <button class="btn btn-sm" id="btn-add-round">${tr('⊕ 새 회독', '⊕ New Round')}</button>
+          ${roundNo > 1 && completed.size === 0 ? `<button class="btn btn-sm" id="btn-undo-round">${tr('↩ 이전', '↩ Back', '↩ Atrás', '↩ 戻る')}</button>` : ''}
+          <button class="btn btn-sm" id="btn-add-round">${tr('⊕ 새 회독', '⊕ New Round', '⊕ Nueva Lectura', '⊕ 新しい通読')}</button>
         </div>
       </div>
       <div class="row-between" style="margin-top:8px">
-        <strong>${isEnglish() ? `Progress ${pct}% (${completed.size}/364d)` : `달성률 ${pct}% (${completed.size}/364일)`}</strong>
-        <span class="muted">${isEnglish() ? `🔥 ${streak}-day streak` : `🔥 연속 ${streak}일 통독 중`}</span>
+        <strong>${tr(`달성률 ${pct}% (${completed.size}/364일)`, `Progress ${pct}% (${completed.size}/364d)`, `Progreso ${pct}% (${completed.size}/364d)`, `達成率 ${pct}% (${completed.size}/364日)`)}</strong>
+        <span class="muted">${tr(`🔥 연속 ${streak}일 통독 중`, `🔥 ${streak}-day streak`, `🔥 Racha ${streak}d`, `🔥 連続 ${streak}日`)}</span>
       </div>
       <div class="row-between" style="margin-top:10px">
-        <button class="chip ${state.onlyIncomplete ? 'selected' : ''}" id="btn-filter-inc">${tr('미완료 주차만', 'Incomplete only')}</button>
-        <button class="btn btn-sm" id="btn-toggle-hm">${tr('연간 통독 잔디', 'Annual Heatmap')} ${state.showHeatmap ? '▲' : '▼'}</button>
+        <button class="chip ${state.onlyIncomplete ? 'selected' : ''}" id="btn-filter-inc">${tr('미완료 주차만', 'Incomplete only', 'Incompletas', '未完了の週のみ')}</button>
+        <button class="btn btn-sm" id="btn-toggle-hm">${tr('연간 통독 잔디', 'Annual Heatmap', 'Mapa Anual', '年間通読グラフ')} ${state.showHeatmap ? '▲' : '▼'}</button>
       </div>
       ${heatmapHtml}
     </div>
@@ -1608,14 +1628,14 @@ async function renderBibleReader(container) {
   const versionChips = versions
     .map(
       (v) =>
-        `<button class="chip ${active.includes(v.versionId) ? 'selected' : ''}" data-vid="${v.versionId}">${esc(v.shortName)}</button>`,
+        `<button class="chip ${active.includes(v.versionId) ? 'selected' : ''}" data-vid="${v.versionId}">${esc(versionShortName(v))}</button>`,
     )
     .join('');
 
   const bgmOn = !!state.user.ttsBgmEnabled;
   container.innerHTML = `
     <div class="row-between" style="margin-bottom:8px">
-      <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${isEnglish() ? chapter : `${chapter}장`} ▾</button>
+      <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${getLang() === 'ko' ? `${chapter}장` : getLang() === 'ja' ? `${chapter}章` : chapter} ▾</button>
       <div class="row-wrap">
         <button class="btn btn-sm" id="btn-prev-ch">‹</button>
         <button class="btn btn-sm" id="btn-next-ch">›</button>
@@ -1769,19 +1789,19 @@ function showBookPicker(books, currentBook) {
       .join('');
     openModal(`
       <div class="row-wrap" style="margin-bottom:10px">
-        <span class="muted">${tr('부록:', 'Creeds:')}</span>
+        <span class="muted">${tr('부록:', 'Creeds:', 'Credos:', '信条:')}</span>
         ${getConfessions().map((c, i) => `<button class="chip" data-pconf="${i}">${esc(c.key)}</button>`).join('')}
       </div>
-      <div class="card-title">${tr(`성경 권 선택 (${bookName(selectedBook)})`, `Select Book (${bookName(selectedBook)})`)}</div>
-      <div class="muted" style="margin-bottom:4px">${tr('구약', 'Old Testament')}</div>
+      <div class="card-title">${tr(`성경 권 선택 (${bookName(selectedBook)})`, `Select Book (${bookName(selectedBook)})`, `Libro (${bookName(selectedBook)})`, `巻を選択 (${bookName(selectedBook)})`)}</div>
+      <div class="muted" style="margin-bottom:4px">${tr('구약', 'Old Testament', 'Antiguo Testamento', '旧約聖書')}</div>
       <div class="row-wrap" style="margin-bottom:10px">
         ${ot.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
       </div>
-      <div class="muted" style="margin-bottom:4px">${tr('신약', 'New Testament')}</div>
+      <div class="muted" style="margin-bottom:4px">${tr('신약', 'New Testament', 'Nuevo Testamento', '新約聖書')}</div>
       <div class="row-wrap" style="margin-bottom:12px">
         ${nt.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
       </div>
-      <div class="card-title">${tr(`${bookName(selectedBook)} 장 선택`, `${bookName(selectedBook)} Chapters`)}</div>
+      <div class="card-title">${tr(`${bookName(selectedBook)} 장 선택`, `${bookName(selectedBook)} Chapters`, `Capítulos (${bookName(selectedBook)})`, `${bookName(selectedBook)} 章を選択`)}</div>
       <div class="row-wrap">${chBtns}</div>
     `);
     document.querySelectorAll('[data-pconf]').forEach((b) => {
@@ -1914,10 +1934,10 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
 
 function renderLibrary(container) {
   const segs = [
-    ['notes', tr('묵상노트', 'Notes')],
-    ['highlights', tr('형광펜', 'Highlights')],
-    ['confession', tr('신앙고백', 'Creeds')],
-    ['settings', tr('설정', 'Settings')],
+    ['notes', tr('묵상노트', 'Notes', 'Notas', '黙想ノート')],
+    ['highlights', tr('형광펜', 'Highlights', 'Resaltado', 'ハイライト')],
+    ['confession', tr('신앙고백', 'Creeds', 'Credos', '信仰告白')],
+    ['settings', tr('설정', 'Settings', 'Ajustes', '設定')],
   ];
   const segHtml = `<div class="seg-group">${segs
     .map(([k, label]) => `<button class="seg-btn ${state.libSeg === k ? 'active' : ''}" data-lseg="${k}">${label}</button>`)
@@ -1993,7 +2013,7 @@ function renderLibrary(container) {
     const curGender = state.user.ttsGender || 'auto';
     bodyHtml = `
       <div class="card">
-        <div class="card-title">${tr('앱 언어 / Language / Idioma', 'Language / Idioma / 언어', 'Idioma / Language / 언어')}</div>
+        <div class="card-title">${tr('앱 언어 / Language / 日本語', 'Language / 言語 / 언어', 'Idioma / 言語 / 언어', '言語 / Language')}</div>
         <div class="seg-group">
           <button class="seg-btn ${curLang === 'auto' ? 'active' : ''}" data-lang-pick="auto">Auto</button>
           <button class="seg-btn ${curLang === 'ko' ? 'active' : ''}" data-lang-pick="ko">한국어</button>
@@ -2018,24 +2038,24 @@ function renderLibrary(container) {
       </div>
 
       <div class="card">
-        <div class="card-title">${tr('화면 테마 및 글꼴 크기', 'Theme & Font Size')}</div>
+        <div class="card-title">${tr('화면 테마 및 글꼴 크기', 'Theme & Font Size', 'Tema y Fuente', 'テーマ・文字サイズ')}</div>
         <div class="seg-group">
-          <button class="seg-btn ${state.user.theme === 'light' ? 'active' : ''}" data-theme-pick="light">${tr('라이트', 'Light')}</button>
-          <button class="seg-btn ${state.user.theme === 'papyrus' ? 'active' : ''}" data-theme-pick="papyrus">${tr('파피루스', 'Papyrus')}</button>
-          <button class="seg-btn ${state.user.theme === 'dark' ? 'active' : ''}" data-theme-pick="dark">${tr('다크', 'Dark')}</button>
+          <button class="seg-btn ${state.user.theme === 'light' ? 'active' : ''}" data-theme-pick="light">${tr('라이트', 'Light', 'Claro', 'ライト')}</button>
+          <button class="seg-btn ${state.user.theme === 'papyrus' ? 'active' : ''}" data-theme-pick="papyrus">${tr('파피루스', 'Papyrus', 'Papiro', 'パピルス')}</button>
+          <button class="seg-btn ${state.user.theme === 'dark' ? 'active' : ''}" data-theme-pick="dark">${tr('다크', 'Dark', 'Oscuro', 'ダーク')}</button>
         </div>
-        <label class="q-label">${tr('본문 글꼴', 'Bible Font')} (${state.user.bodyFontSize}pt)</label>
+        <label class="q-label">${tr('본문 글꼴', 'Bible Font', 'Fuente Biblia', '本文サイズ')} (${state.user.bodyFontSize}pt)</label>
         <input type="range" id="rng-body" min="13" max="24" value="${state.user.bodyFontSize}" style="width:100%" />
-        <label class="q-label">${tr('개관 글꼴', 'Overview Font')} (${state.user.overviewFontSize}pt)</label>
+        <label class="q-label">${tr('개관 글꼴', 'Overview Font', 'Fuente Panorama', '概観サイズ')} (${state.user.overviewFontSize}pt)</label>
         <input type="range" id="rng-over" min="12" max="22" value="${state.user.overviewFontSize}" style="width:100%" />
       </div>
 
       <div class="card">
-        <div class="card-title">${tr('진도 백업 및 초기화', 'Backup & Reset')}</div>
+        <div class="card-title">${tr('진도 백업 및 초기화', 'Backup & Reset', 'Copia y Reinicio', 'バックアップ・リセット')}</div>
         <div class="row-wrap">
-          <button class="btn btn-sm" id="btn-export-json">${tr('💾 백업 내보내기(JSON)', '💾 Export Backup')}</button>
-          <button class="btn btn-sm" id="btn-import-json">${tr('📂 백업 불러오기', '📂 Import Backup')}</button>
-          <button class="btn btn-sm" id="btn-reset-round" style="color:#c62828">${tr('↺ 현재 회독 초기화', '↺ Reset Round')}</button>
+          <button class="btn btn-sm" id="btn-export-json">${tr('💾 백업 내보내기(JSON)', '💾 Export Backup', '💾 Exportar', '💾 エクスポート')}</button>
+          <button class="btn btn-sm" id="btn-import-json">${tr('📂 백업 불러오기', '📂 Import Backup', '📂 Importar', '📂 インポート')}</button>
+          <button class="btn btn-sm" id="btn-reset-round" style="color:#c62828">${tr('↺ 현재 회독 초기화', '↺ Reset Round', '↺ Reiniciar', '↺ 進捗リセット')}</button>
         </div>
         <input type="file" id="inp-import-file" accept=".json" style="display:none" />
       </div>
