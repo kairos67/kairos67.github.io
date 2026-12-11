@@ -297,16 +297,85 @@ const TAB_TITLES_ES = [
   'Biblioteca y Ajustes',
 ];
 
+const TAB_TITLES_JA = [
+  'me2Bible · 今日',
+  '52週 聖書通読表',
+  '聖書本文対照',
+  '書斎・設定',
+];
+
 const NAV_LABELS_KO = ['투데이', '52주표', '성경본문', '내서재·설정'];
 const NAV_LABELS_EN = ['Today', '52-Week', 'Bible', 'Library'];
 const NAV_LABELS_ES = ['Hoy', '52 Sem.', 'Biblia', 'Ajustes'];
+const NAV_LABELS_JA = ['今日', '52週表', '聖書本文', '書斎・設定'];
+
+const CONFESSIONS_JA = [
+  {
+    key: '使徒信条',
+    title: '使徒信条',
+    ref: '歴史的教会信条',
+    body:
+      'わたしは、天地の創造主、全能の父である神を信じます。\n\n' +
+      'わたしは、そのひとり子、わたしたちの主イエス・キリストを信じます。\n' +
+      '主は聖霊によって宿り、おとめマリヤから生まれ、\n' +
+      'ポンテオ・ピラトのもとで苦しみを受け、十字架につけられ、死んで葬られ、\n' +
+      '陰府にくだり、三日目に死人のうちからよみがえり、天にのぼられました。\n' +
+      'そして、全能の父である神の右に座しておられます。\n' +
+      'そこから、生きている人と死んだ人とをさばくために来られます。\n\n' +
+      'わたしは聖霊を信じます。\n' +
+      '聖なる公同の教会、聖徒の交わり、罪のゆるし、からだのよみがえり、永遠のいのちを信じます。アーメン。',
+  },
+  {
+    key: '主の祈り',
+    title: '主の祈り',
+    ref: 'マタイによる福音書 6:9-13 (口語訳)',
+    body:
+      '天にいますわれらの父よ、\n' +
+      '御名があがめられますように。\n' +
+      '御国がきますように。\n' +
+      'みこころが天に行われるとおり、地にも行われますように。\n\n' +
+      'わたしたちの日ごとの食物を、きょうもお与えください。\n' +
+      'わたしたちに負債のある者をゆるしましたように、わたしたちの負債をもおゆるしください。\n' +
+      'わたしたちを試みにあわせないで、悪しき者からお救いください。\n\n' +
+      '国と力と栄光とは、限りなくあなたのものだからです。アーメン。',
+  },
+  {
+    key: '十戒',
+    title: '十戒',
+    ref: '出エジプト記 20:3-17 (口語訳)',
+    body:
+      '1. あなたには、わたしのほかに、ほかの神々があってはならない。\n' +
+      '2. あなたは自分のために、刻んだ像を造ってはならない。\n' +
+      '3. あなたは、あなたの神、主の名を、みだりに唱えてはならない。\n' +
+      '4. 安息日を覚えて、これを聖とせよ。\n' +
+      '5. あなたの父と母を敬え。\n' +
+      '6. あなたは殺してはならない。\n' +
+      '7. あなたは姦淫してはならない。\n' +
+      '8. あなたは盗んではならない。\n' +
+      '9. あなたは隣人について、偽証してはならない。\n' +
+      '10. あなたは隣人の家をむさぼってはならない。',
+  },
+  {
+    key: 'ニケヤ信条',
+    title: 'ニケヤ信条',
+    ref: 'ニケヤ・コンスタンティノポリス信条 (325/381)',
+    body:
+      'わたしたちは、唯一の、全能の父なる神、天と地、見えるものと見えないすべてのものの造り主を信じます。\n\n' +
+      'また、唯一の主イエス・キリスト、神のひとり子、父と一体、万物は主によって成った御方を信じます。\n' +
+      '主はわたしたちの救いのために天からくだり、人となり、十字架につけられ、葬られ、\n' +
+      '聖書に従って三日目によみがえり、天にのぼり、栄光のうちに再び来られます。\n\n' +
+      'わたしたちは、主でありいのちの与え主である聖霊を信じます。\n' +
+      '唯一の、聖なる、公同の、使徒的教会を信じ、死者のよみがえりと永遠のいのちを待ち望みます。アーメン。',
+  },
+];
 
 function getLang() {
   const mode = state.user?.lang || 'auto';
-  if (mode === 'ko' || mode === 'en' || mode === 'es') return mode;
+  if (mode === 'ko' || mode === 'en' || mode === 'es' || mode === 'ja') return mode;
   const sysLang = (navigator.language || 'ko').toLowerCase();
   if (sysLang.startsWith('ko')) return 'ko';
   if (sysLang.startsWith('es')) return 'es';
+  if (sysLang.startsWith('ja')) return 'ja';
   return 'en';
 }
 
@@ -314,8 +383,9 @@ function isEnglish() {
   return getLang() !== 'ko';
 }
 
-function tr(ko, en, es) {
+function tr(ko, en, es, ja) {
   const l = getLang();
+  if (l === 'ja') return ja || en;
   if (l === 'es') return es || en;
   if (l === 'en') return en;
   return ko;
@@ -323,6 +393,7 @@ function tr(ko, en, es) {
 
 function getConfessions() {
   const l = getLang();
+  if (l === 'ja') return CONFESSIONS_JA;
   if (l === 'es') return CONFESSIONS_ES;
   if (l === 'en') return CONFESSIONS_EN;
   return CONFESSIONS;
@@ -331,6 +402,7 @@ function getConfessions() {
 function bookName(book) {
   if (!book) return '';
   const l = getLang();
+  if (l === 'ja') return book.nameJa || book.nameEn || book.nameKo;
   if (l === 'es') return book.nameEs || book.nameEn || book.nameKo;
   if (l === 'en') return book.nameEn || book.nameKo;
   return book.nameKo;
@@ -340,8 +412,9 @@ function weekdayShort(weekdayNo) {
   const ko = ['', '월', '화', '수', '목', '금', '토', '일'];
   const en = ['', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const es = ['', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+  const ja = ['', '月', '火', '水', '木', '金', '土', '日'];
   const l = getLang();
-  const list = l === 'es' ? es : l === 'en' ? en : ko;
+  const list = l === 'ja' ? ja : l === 'es' ? es : l === 'en' ? en : ko;
   return list[weekdayNo] || '';
 }
 
@@ -354,6 +427,7 @@ function scrollToTop() {
 function dayTitle(d) {
   if (!d) return '';
   const l = getLang();
+  if (l === 'ja' && d.titleJa) return d.titleJa;
   if (l === 'es' && d.titleEs) return d.titleEs;
   if (l === 'en' && d.titleEn) return d.titleEn;
   return d.title || '';
@@ -362,6 +436,7 @@ function dayTitle(d) {
 function dayOverview(d) {
   if (!d) return '';
   const l = getLang();
+  if (l === 'ja' && d.overviewJa) return d.overviewJa;
   if (l === 'es' && d.overviewEs) return d.overviewEs;
   if (l === 'en' && d.overviewEn) return d.overviewEn;
   return d.overview || '';
@@ -370,9 +445,11 @@ function dayOverview(d) {
 function dayQ(d, num) {
   if (!d) return '';
   const l = getLang();
+  const jaKey = `q${num}Ja`;
   const esKey = `q${num}Es`;
   const enKey = `q${num}En`;
   const koKey = `q${num}`;
+  if (l === 'ja' && d[jaKey]) return d[jaKey];
   if (l === 'es' && d[esKey]) return d[esKey];
   if (l === 'en' && d[enKey]) return d[enKey];
   return d[koKey] || '';
@@ -401,9 +478,11 @@ function loadUserState() {
   const sysCode = (navigator.language || 'ko').toLowerCase();
   const initVersions = sysCode.startsWith('ko')
     ? ['krv']
-    : sysCode.startsWith('es')
-      ? ['rv1909']
-      : ['web'];
+    : sysCode.startsWith('ja')
+      ? ['jpn_kougo']
+      : sysCode.startsWith('es')
+        ? ['rv1909']
+        : ['web'];
   const fallback = {
     lang: 'auto',
     ttsGender: 'auto', // 'auto' | 'male' | 'female'
@@ -803,7 +882,7 @@ async function fetchXrefs(bookNo) {
 
 const HEART_MOOD_CATEGORIES = [
   {
-    icon: '🕊️', ko: '불안할 때', en: 'Anxious', es: 'Ansiedad',
+    icon: '🕊️', ko: '불안할 때', en: 'Anxious', es: 'Ansiedad', ja: '不安な時',
     codes: [
       50004006, 50004007, 19091001, 19023004,
       23026003, 43014027, 60005007, 19055022,
@@ -811,7 +890,7 @@ const HEART_MOOD_CATEGORIES = [
     ],
   },
   {
-    icon: '🌿', ko: '지칠 때', en: 'Weary', es: 'Cansancio',
+    icon: '🌿', ko: '지칠 때', en: 'Weary', es: 'Cansancio', ja: '疲れた時',
     codes: [
       23041010, 40011028, 23040031, 23040029,
       19023001, 19023003, 47012009, 50004013,
@@ -819,7 +898,7 @@ const HEART_MOOD_CATEGORIES = [
     ],
   },
   {
-    icon: '🙌', ko: '감사할 때', en: 'Grateful', es: 'Gratitud',
+    icon: '🙌', ko: '감사할 때', en: 'Grateful', es: 'Gratitud', ja: '感謝する時',
     codes: [
       52005016, 19100004, 19136001, 52005018,
       19107001, 19118001, 51003015, 51003017,
@@ -827,7 +906,7 @@ const HEART_MOOD_CATEGORIES = [
     ],
   },
   {
-    icon: '🙏', ko: '기도 전', en: 'Prayer', es: 'Oración',
+    icon: '🙏', ko: '기도 전', en: 'Prayer', es: 'Oración', ja: '祈りの前に',
     codes: [
       24033003, 40007007, 62005014, 41011024,
       52005017, 19145018, 24029012, 45008026,
@@ -835,7 +914,7 @@ const HEART_MOOD_CATEGORIES = [
     ],
   },
   {
-    icon: '🌙', ko: '잠들기 전', en: 'Sleep Peace', es: 'Descanso',
+    icon: '🌙', ko: '잠들기 전', en: 'Sleep Peace', es: 'Descanso', ja: '眠る前に',
     codes: [
       19004008, 19121003, 20003024, 19127002,
       19003005, 19091004, 19063006, 19121004,
@@ -1031,8 +1110,8 @@ async function showHeartMoodSheet(catIdx, pageOffset = 0) {
   const cat = HEART_MOOD_CATEGORIES[catIdx];
   if (!cat) return;
   const lang = getLang();
-  const versionId = lang === 'es' ? 'rv1909' : lang === 'en' ? 'web' : 'krv';
-  const ttsLang = lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
+  const versionId = lang === 'ja' ? 'jpn_kougo' : lang === 'es' ? 'rv1909' : lang === 'en' ? 'web' : 'krv';
+  const ttsLang = lang === 'ja' ? 'ja-JP' : lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
 
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);
@@ -1062,8 +1141,8 @@ async function showHeartMoodSheet(catIdx, pageOffset = 0) {
 
   const html = `
     <div class="row-between" style="margin-bottom:10px">
-      <h2 class="card-title" style="margin:0">${cat.icon} ${esc(tr(cat.ko, cat.en, cat.es))}</h2>
-      <button class="btn btn-sm" id="btn-hv-more">🔄 ${tr('다른 말씀 보기', 'More Verses', 'Otros')}</button>
+      <h2 class="card-title" style="margin:0">${cat.icon} ${esc(tr(cat.ko, cat.en, cat.es, cat.ja))}</h2>
+      <button class="btn btn-sm" id="btn-hv-more">🔄 ${tr('다른 말씀 보기', 'More Verses', 'Otros', '他の御言葉')}</button>
     </div>
     ${cards
       .map(
@@ -1072,9 +1151,9 @@ async function showHeartMoodSheet(catIdx, pageOffset = 0) {
         <div style="font-weight:700;font-size:0.86rem;color:var(--primary);margin-bottom:4px">${esc(item.refStr)}</div>
         <div style="font-size:0.93rem;line-height:1.58;margin-bottom:8px">${esc(item.text)}</div>
         <div class="row-wrap">
-          <button class="btn btn-sm" data-hv-listen="${item.idx}">🔊 ${tr('듣기', 'Listen', 'Escuchar')}</button>
-          <button class="btn btn-sm" data-hv-share="${item.idx}">🖼️ ${tr('카드 공유', 'Share', 'Compartir')}</button>
-          <button class="btn btn-sm" data-hv-open="${item.idx}">📖 ${tr('본문 보기', 'Open', 'Abrir')}</button>
+          <button class="btn btn-sm" data-hv-listen="${item.idx}">🔊 ${tr('듣기', 'Listen', 'Escuchar', '聴く')}</button>
+          <button class="btn btn-sm" data-hv-share="${item.idx}">🖼️ ${tr('카드 공유', 'Share', 'Compartir', '共有')}</button>
+          <button class="btn btn-sm" data-hv-open="${item.idx}">📖 ${tr('본문 보기', 'Open', 'Abrir', '本文を見る')}</button>
         </div>
       </div>`,
       )
@@ -1225,9 +1304,9 @@ function renderToday(container) {
 
   const heartBarHtml = `
     <div class="card">
-      <div style="font-weight:700;font-size:0.84rem;color:var(--primary);margin-bottom:8px">${tr('💛 지금 내 마음에 필요한 말씀', '💛 Verses for Your Heart Right Now', '💛 Versículos para Tu Corazón Hoy')}</div>
+      <div style="font-weight:700;font-size:0.84rem;color:var(--primary);margin-bottom:8px">${tr('💛 지금 내 마음에 필요한 말씀', '💛 Verses for Your Heart Right Now', '💛 Versículos para Tu Corazón Hoy', '💛 今、心に寄り添う御言葉')}</div>
       <div class="heart-bar">
-        ${HEART_MOOD_CATEGORIES.map((c, idx) => `<button class="chip heart-chip" data-heart-idx="${idx}">${c.icon} ${esc(tr(c.ko, c.en, c.es))}</button>`).join('')}
+        ${HEART_MOOD_CATEGORIES.map((c, idx) => `<button class="chip heart-chip" data-heart-idx="${idx}">${c.icon} ${esc(tr(c.ko, c.en, c.es, c.ja))}</button>`).join('')}
       </div>
     </div>`;
 
@@ -1342,7 +1421,7 @@ function renderToday(container) {
       stopSpeech();
       render();
     } else {
-      speakText(dayOverview(day), getLang() === 'es' ? 'es-US' : getLang() === 'en' ? 'en-US' : 'ko-KR');
+      speakText(dayOverview(day), getLang() === 'ja' ? 'ja-JP' : getLang() === 'es' ? 'es-US' : getLang() === 'en' ? 'en-US' : 'ko-KR');
     }
   });
 
@@ -1920,6 +1999,7 @@ function renderLibrary(container) {
           <button class="seg-btn ${curLang === 'ko' ? 'active' : ''}" data-lang-pick="ko">한국어</button>
           <button class="seg-btn ${curLang === 'en' ? 'active' : ''}" data-lang-pick="en">English</button>
           <button class="seg-btn ${curLang === 'es' ? 'active' : ''}" data-lang-pick="es">Español</button>
+          <button class="seg-btn ${curLang === 'ja' ? 'active' : ''}" data-lang-pick="ja">日本語</button>
         </div>
       </div>
 
@@ -1972,7 +2052,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible')} Web/PWA v2.4.1</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.5.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:")} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
@@ -1986,7 +2066,7 @@ function renderLibrary(container) {
       state.user.lang = btn.dataset.langPick;
       if (!state.user.hasCustomVersions) {
         const l = getLang();
-        state.user.activeVersions = l === 'es' ? ['rv1909'] : l === 'en' ? ['web'] : ['krv'];
+        state.user.activeVersions = l === 'ja' ? ['jpn_kougo'] : l === 'es' ? ['rv1909'] : l === 'en' ? ['web'] : ['krv'];
       }
       saveUserState();
       render();
@@ -2101,9 +2181,9 @@ function renderLibrary(container) {
 
 function render() {
   const l = getLang();
-  const titles = l === 'es' ? TAB_TITLES_ES : l === 'en' ? TAB_TITLES_EN : TAB_TITLES;
+  const titles = l === 'ja' ? TAB_TITLES_JA : l === 'es' ? TAB_TITLES_ES : l === 'en' ? TAB_TITLES_EN : TAB_TITLES;
   document.getElementById('app-title').textContent = titles[state.tab];
-  const navLabels = l === 'es' ? NAV_LABELS_ES : l === 'en' ? NAV_LABELS_EN : NAV_LABELS_KO;
+  const navLabels = l === 'ja' ? NAV_LABELS_JA : l === 'es' ? NAV_LABELS_ES : l === 'en' ? NAV_LABELS_EN : NAV_LABELS_KO;
   document.querySelectorAll('.nav-item').forEach((btn) => {
     const idx = Number(btn.dataset.tab);
     btn.classList.toggle('active', idx === state.tab);
