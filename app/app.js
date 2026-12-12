@@ -814,10 +814,12 @@ function computeStreak(roundNo) {
 
 function computeScheduledDaySeq() {
   if (!state.user.startDate) return null;
-  const start = new Date(`${state.user.startDate}T00:00:00`);
+  const parts = String(state.user.startDate).split('-').map(Number);
+  if (parts.length !== 3 || parts.some((n) => Number.isNaN(n))) return null;
+  const startUtc = Date.UTC(parts[0], parts[1] - 1, parts[2]);
   const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  const diff = Math.floor((today - start) / 86400000) + 1;
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const diff = Math.floor((todayUtc - startUtc) / 86400000) + 1;
   if (diff < 1) return 1;
   if (diff > 364) return 364;
   return diff;
@@ -2071,11 +2073,11 @@ function renderLibrary(container) {
       </div>
 
       <div class="card">
-        <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.5.0</strong></p>
+        <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright', 'Información y Derechos', 'アプリ情報・著作権')}</div>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.6.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
-        <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:")} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History')}</a></p>
-        <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
+        <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:", 'Novedades:', '更新履歴:')} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History', 'Ver Historial', 'バージョン履歴を見る')}</a></p>
+        <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:', 'Blog:', '開発者ブログ:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
       </div>`;
   }
 
@@ -2177,16 +2179,16 @@ function renderLibrary(container) {
       state.user = { ...state.user, ...parsed };
       saveUserState();
       applyTheme();
-      showToast('백업 데이터를 복원했습니다.');
+      showToast(tr('백업 데이터를 복원했습니다.', 'Backup restored successfully.', 'Respaldo restaurado.', 'バックアップを復元しました。'));
       render();
     } catch {
-      showToast('올바른 백업 JSON 파일이 아닙니다.');
+      showToast(tr('올바른 백업 JSON 파일이 아닙니다.', 'Invalid backup JSON file.', 'Archivo JSON no válido.', '正しいバックアップJSONファイルではありません。'));
     }
   });
 
   document.getElementById('btn-reset-round')?.addEventListener('click', () => {
     const roundNo = state.user.currentRound;
-    if (!confirm(`제${roundNo}독의 읽음 표시를 초기화할까요?`)) return;
+    if (!confirm(tr(`제${roundNo}독의 읽음 표시를 초기화할까요?`, `Reset completion progress for Round ${roundNo}?`, `¿Reiniciar el progreso de la Ronda ${roundNo}?`, `第${roundNo}読の完了記録をリセットしますか？`))) return;
     const prefix = `${roundNo}:`;
     for (const k of Object.keys(state.user.progress)) {
       if (k.startsWith(prefix)) {
@@ -2194,7 +2196,7 @@ function renderLibrary(container) {
       }
     }
     saveUserState();
-    showToast(`제${roundNo}독 진행률이 초기화되었습니다.`);
+    showToast(tr(`제${roundNo}독 진행률이 초기화되었습니다.`, `Round ${roundNo} progress reset.`, `Progreso reiniciado.`, `第${roundNo}読の進捗をリセットしました。`));
     render();
   });
 }
@@ -2223,6 +2225,14 @@ async function bootstrap() {
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
+
+  // Immediately stop TTS and Piano BGM when the browser tab/app moves to background.
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && state.speaking) {
+      stopSpeech();
+      render();
+    }
+  });
 
   document.getElementById('modal-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modal-backdrop') closeModal();
