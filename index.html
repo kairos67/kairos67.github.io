@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>나도성경일독 (me2Bible v2.1) | 1년 1독 5+2 성경통독 동반자</title>
-  <meta name="description" content="1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 앱. 5개 역본 대조, 성경 개관·묵상, 관주, 형광펜, TTS 듣기, 초대교회 4대 신앙고백 수록." />
+  <title>나도성경일독 (me2Bible v2.5) | 1년 1독 5+2 성경통독 동반자</title>
+  <meta name="description" content="1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 앱. 한국어·영어·스페인어·일본어 지원, 6개 역본 대조, 성경 개관·묵상, 관주, 형광펜, 피아노 BGM TTS 듣기." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="나도성경일독 (me2Bible v2.1)" />
+  <meta property="og:title" content="나도성경일독 (me2Bible v2.5)" />
   <meta property="og:description" content="1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자! Android &amp; iPhone/웹 지원." />
   <meta property="og:url" content="https://kairos67.github.io/" />
   <meta property="og:image" content="https://kairos67.github.io/assets/feature_graphic_1024x500.png" />
@@ -28,7 +28,7 @@
       padding: 28px 16px 56px;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
       line-height: 1.65;
     }
     .container {
@@ -161,6 +161,8 @@
     .top-lang-bar {
       display: flex;
       justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
       margin-bottom: 12px;
     }
     .lang-toggle {
@@ -175,6 +177,11 @@
     }
     .lang-toggle:hover {
       background: var(--pill);
+    }
+    .lang-toggle.active {
+      background: var(--accent);
+      color: #fffcf5;
+      border-color: var(--accent);
     }
     .video-section {
       margin-top: 24px;
@@ -236,8 +243,11 @@
 </head>
 <body>
   <div class="container">
-    <div class="top-lang-bar">
-      <button type="button" class="lang-toggle" id="btn-lang-toggle">🌐 English</button>
+    <div class="top-lang-bar" role="group" aria-label="Language">
+      <button type="button" class="lang-toggle" data-lang="ko">한국어</button>
+      <button type="button" class="lang-toggle" data-lang="en">English</button>
+      <button type="button" class="lang-toggle" data-lang="es">Español</button>
+      <button type="button" class="lang-toggle" data-lang="ja">日本語</button>
     </div>
     <section class="hero">
       <img class="icon" src="./assets/app_icon_512x512.png" alt="나도성경일독 아이콘" />
@@ -308,6 +318,7 @@
           <h3 data-i18n="videoShortTitle">18초 핵심 요약 (Shorts)</h3>
           <div class="embed-9x16">
             <iframe
+              id="video-short-iframe"
               src="https://www.youtube.com/embed/-GTZQdAY8DY"
               title="me2Bible 18-Second YouTube Short"
               loading="lazy"
@@ -315,7 +326,7 @@
               allowfullscreen
             ></iframe>
           </div>
-          <a class="video-link" data-i18n="watchYoutube" href="https://youtube.com/shorts/-GTZQdAY8DY" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a>
+          <a class="video-link" id="video-short-link" data-i18n="watchYoutube" href="https://youtube.com/shorts/-GTZQdAY8DY" target="_blank" rel="noopener noreferrer">YouTube에서 보기 ↗</a>
         </article>
       </div>
     </section>
@@ -338,14 +349,13 @@
   </div>
 
   <script>
-    // Auto-detect browser language and support manual Korean/English toggle.
+    // Auto-detect browser language (?lang= override) and support manual 4-language toggle.
     (function () {
       const STORAGE_KEY = 'me2bible_landing_lang';
       const dict = {
         ko: {
-          docTitle: '나도성경일독 (me2Bible v2.2) | 1년 1독 5+2 성경통독 동반자',
-          toggle: '🌐 English / ES',
-          badge: 'me2Bible v2.2 · Android & iPhone/Web',
+          docTitle: '나도성경일독 (me2Bible v2.5) | 1년 1독 5+2 성경통독 동반자',
+          badge: 'me2Bible v2.5 · Android & iPhone/Web',
           heroTitle: '나도성경일독',
           heroSub: '1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자',
           btnPlay: 'Google Play에서 다운로드',
@@ -355,12 +365,12 @@
           btnBlog: '개발자 블로그',
           c1Title: '5+2 통독 리듬 & 52주표',
           c1Desc: '월~금 통독, 토요일 보충, 주일 예배 리듬과 안식일 스트릭 보호, 연간 통독 잔디로 지치지 않고 1독을 완주합니다.',
-          c2Title: '5개 역본 오프라인 대조',
-          c2Desc: '개역한글, WEB, KJV, 히브리어 원전(WLC), 일본어 구어역을 인터넷 없이 한 화면에서 나란히 대조합니다.',
+          c2Title: '6개 역본 오프라인 대조',
+          c2Desc: '개역한글, WEB, KJV, 스페인어(RV1909), 히브리어 원전(WLC), 일본어 구어역을 인터넷 없이 한 화면에서 나란히 대조합니다.',
           c3Title: '개관 · 묵상 · PDF 출판',
           c3Desc: '본문 전 [개관]으로 흐름을 잡고, Q1~Q4 묵상 기록을 1년 뒤 한 권의 PDF 일지로 출판할 수 있습니다.',
-          c4Title: '관주 · 형광펜 · TTS · 신앙고백',
-          c4Desc: '31,619건 관주, 4색 형광펜, 말씀 카드 공유, 연속 듣기(TTS)와 초대교회 4대 신앙고백을 담았습니다.',
+          c4Title: '관주 · 형광펜 · TTS · BGM',
+          c4Desc: '31,619건 관주, 4색 형광펜, 말씀 카드 공유, 피아노 BGM과 함께하는 음성 듣기(TTS) 및 4대 신앙고백을 담았습니다.',
           iosHtml:
             '<strong>🍎 iPhone / iPad 무료 앱 설치 방법 (App Store 심사 없이 10초 설치):</strong><br />' +
             '1. Safari로 <a href="./app/"><strong>나도성경일독 웹 앱</strong></a> 열기 → 2. 하단 <strong>공유(↑)</strong> 버튼 터치 → 3. <strong>[홈 화면에 추가]</strong> 선택 시 일반 아이폰 앱처럼 전체 화면으로 실행됩니다.',
@@ -374,9 +384,8 @@
           watchYoutube: 'YouTube에서 보기 ↗',
         },
         en: {
-          docTitle: 'me2Bible v2.2 | 1-Year 5+2 Bible Reading Companion',
-          toggle: '🌐 Español / 한국어',
-          badge: 'me2Bible v2.2 · Android & iPhone/Web',
+          docTitle: 'me2Bible v2.5 | 1-Year 5+2 Bible Reading Companion',
+          badge: 'me2Bible v2.5 · Android & iPhone/Web',
           heroTitle: 'me2Bible',
           heroSub: 'Finish reading the entire Bible in 1 year with a gentle 5+2 rhythm',
           btnPlay: 'Download on Google Play',
@@ -386,12 +395,12 @@
           btnBlog: 'Developer Blog',
           c1Title: '5+2 Rhythm & 52-Week Plan',
           c1Desc: '5 weekday readings, Saturday catch-up, Sunday worship, Sabbath-protected streaks, and an annual heatmap.',
-          c2Title: '5 Offline Bible Translations',
-          c2Desc: 'Compare WEB, KJV, Korean (KRV), Hebrew (WLC), and Japanese side-by-side completely offline.',
+          c2Title: '6 Offline Bible Translations',
+          c2Desc: 'Compare WEB, KJV, Korean (KRV), Spanish (RV1909), Hebrew (WLC), and Japanese side-by-side completely offline.',
           c3Title: 'Overview · Reflection · PDF Journal',
           c3Desc: 'Track daily reflections and export your entire year of Bible study notes into a single PDF journal.',
-          c4Title: 'Cross-Refs · Highlights · TTS · Creeds',
-          c4Desc: '31,619 cross-references, 4-color highlights, shareable verse cards, calm 0.6s-pause TTS, and 4 historic creeds.',
+          c4Title: 'Cross-Refs · Highlights · TTS · BGM',
+          c4Desc: '31,619 cross-references, 4-color highlights, shareable verse cards, calm piano BGM with TTS, and 4 historic creeds.',
           iosHtml:
             '<strong>🍎 Install Free on iPhone / iPad (10-Second Web App Setup):</strong><br />' +
             '1. Open <a href="./app/"><strong>me2Bible Web App</strong></a> in Safari → 2. Tap <strong>Share (↑)</strong> → 3. Choose <strong>Add to Home Screen</strong> to launch in full screen.',
@@ -405,9 +414,8 @@
           watchYoutube: 'Watch on YouTube ↗',
         },
         es: {
-          docTitle: 'me2Bible v2.3 | Plan Bíblico en 1 Año (5+2)',
-          toggle: '🌐 한국어 / EN',
-          badge: 'me2Bible v2.3 · Android y iPhone/Web',
+          docTitle: 'me2Bible v2.5 | Plan Bíblico en 1 Año (5+2)',
+          badge: 'me2Bible v2.5 · Android y iPhone/Web',
           heroTitle: 'me2Bible',
           heroSub: 'Lee toda la Biblia en 1 año con un ritmo suave de 5+2',
           btnPlay: 'Descargar en Google Play',
@@ -421,8 +429,8 @@
           c2Desc: 'Compara Reina-Valera 1909 (RV1909), WEB, KJV, Coreano, Hebreo (WLC) y Japonés lado a lado sin internet.',
           c3Title: 'Panorama · Reflexión · Diario PDF',
           c3Desc: 'Lee el panorama diario de 364 días, responde 4 preguntas de reflexión y exporta tu año completo en PDF.',
-          c4Title: 'Referencias · Resaltados · TTS · Credos',
-          c4Desc: '31,619 referencias cruzadas, resaltador de 4 colores, tarjetas para compartir, lectura por voz (TTS) y 4 credos históricos.',
+          c4Title: 'Referencias · Resaltados · TTS · BGM',
+          c4Desc: '31,619 referencias cruzadas, resaltador de 4 colores, tarjetas para compartir, audio (TTS) con música de piano y 4 credos.',
           iosHtml:
             '<strong>🍎 Instalación gratuita en iPhone / iPad (10 segundos):</strong><br />' +
             '1. Abre <a href="./app/"><strong>me2Bible Web App</strong></a> en Safari → 2. Toca <strong>Compartir (↑)</strong> → 3. Elige <strong>Agregar a inicio</strong> para usarla en pantalla completa.',
@@ -435,27 +443,66 @@
           videoShortTitle: 'Resumen Rápido (Shorts 18 seg)',
           watchYoutube: 'Ver en YouTube ↗',
         },
+        ja: {
+          docTitle: 'me2Bible v2.5 | 1年聖書通読 5+2 パートナー',
+          badge: 'me2Bible v2.5 · Android & iPhone/Web',
+          heroTitle: 'me2Bible（ナド聖書通読）',
+          heroSub: '平日5日＋週末2日の「5+2」リズムで、1年で聖書を楽しく通読',
+          btnPlay: 'Google Play でダウンロード',
+          btnWeb: '🍎 iPhone / Web で今すぐ開く',
+          btnManual: '📖 使い方ガイド',
+          btnChangelog: '📋 更新履歴',
+          btnBlog: '開発者ブログ',
+          c1Title: '5+2 通読リズム＆52週通読表',
+          c1Desc: '平日5日読んで、土曜は調整、日曜は礼拝と休息。安息日ストリーク保護と年間グラフで無理なく1年通読を達成します。',
+          c2Title: '6つの聖書訳本を完全オフライン対照',
+          c2Desc: '口語訳聖書、韓国語(改訳ハングル)、WEB、KJV、スペイン語(RV1909)、ヘブライ語原典(WLC)をネットなしで並べて比較できます。',
+          c3Title: '364日聖書概観・黙想・PDF出力',
+          c3Desc: '読む前に「今日の概観」で流れをつかみ、Q1〜Q4の黙想記録を1年後に1冊のPDFノートとして保存できます。',
+          c4Title: '音声朗読(TTS)・ピアノBGM・心に寄り添う御言葉',
+          c4Desc: '31,619件の関連聖句、4色マーカー、御言葉カード共有、ピアノBGM付きTTS朗読、4大信仰告白を収録しました。',
+          iosHtml:
+            '<strong>🍎 iPhone / iPad 無料アプリ設定方法（10秒で完了）:</strong><br />' +
+            '1. Safariで <a href="./app/"><strong>me2Bible Webアプリ</strong></a> を開く → 2. 下部の <strong>共有（↑）</strong> をタップ → 3. <strong>「ホーム画面に追加」</strong> を選ぶと通常アプリのように全画面で使えます。',
+          footChangelog: '更新履歴',
+          footPrivacy: 'プライバシーポリシー',
+          footYoutube: 'YouTubeチャンネル',
+          footBlog: '開発者ブログ',
+          videoTitle: '🎬 動画で見る me2Bible',
+          videoLandTitle: '25秒 全体機能紹介',
+          videoShortTitle: '18秒 日本語紹介（Shorts）',
+          watchYoutube: 'YouTubeで見る ↗',
+        },
       };
+
+      const validLangs = ['ko', 'en', 'es', 'ja'];
 
       function getInitialLang() {
         try {
+          const qp = new URLSearchParams(window.location.search).get('lang');
+          if (qp && validLangs.includes(qp)) return qp;
+        } catch {}
+        try {
           const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved === 'ko' || saved === 'en' || saved === 'es') return saved;
+          if (saved && validLangs.includes(saved)) return saved;
         } catch {}
         const nav = (navigator.language || 'ko').toLowerCase();
         if (nav.startsWith('ko')) return 'ko';
         if (nav.startsWith('es')) return 'es';
+        if (nav.startsWith('ja')) return 'ja';
         return 'en';
       }
 
       let currentLang = getInitialLang();
 
       function applyLang(lang) {
-        currentLang = lang;
-        const t = dict[lang] || dict.ko;
-        document.documentElement.lang = lang;
+        currentLang = validLangs.includes(lang) ? lang : 'ko';
+        const t = dict[currentLang] || dict.ko;
+        document.documentElement.lang = currentLang;
         document.title = t.docTitle;
-        document.getElementById('btn-lang-toggle').textContent = t.toggle;
+        document.querySelectorAll('.lang-toggle[data-lang]').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+        });
         document.querySelectorAll('[data-i18n]').forEach((el) => {
           const key = el.getAttribute('data-i18n');
           if (t[key]) el.textContent = t[key];
@@ -464,23 +511,36 @@
         const bannerImg = document.getElementById('hero-banner-img');
         if (bannerImg) {
           bannerImg.src =
-            lang === 'en'
-              ? './assets/feature_graphic_1024x500_en.png'
-              : './assets/feature_graphic_1024x500.png';
+            currentLang === 'ko'
+              ? './assets/feature_graphic_1024x500.png'
+              : './assets/feature_graphic_1024x500_en.png';
           bannerImg.alt =
-            lang === 'en'
-              ? 'me2Bible v2.2 Key Features'
-              : '나도성경일독 me2Bible v2.2 주요 기능';
+            currentLang === 'ko'
+              ? '나도성경일독 me2Bible v2.5 주요 기능'
+              : 'me2Bible v2.5 Key Features';
+        }
+        const shortIframe = document.getElementById('video-short-iframe');
+        const shortLink = document.getElementById('video-short-link');
+        const shortId = currentLang === 'ja' ? '1KmqjeM1kes' : '-GTZQdAY8DY';
+        if (shortIframe) {
+          const targetSrc = `https://www.youtube.com/embed/${shortId}`;
+          if (shortIframe.getAttribute('src') !== targetSrc) {
+            shortIframe.setAttribute('src', targetSrc);
+          }
+        }
+        if (shortLink) {
+          shortLink.setAttribute('href', `https://youtube.com/shorts/${shortId}`);
         }
       }
 
-      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
-        const order = ['ko', 'en', 'es'];
-        const next = order[(order.indexOf(currentLang) + 1) % order.length];
-        try {
-          localStorage.setItem(STORAGE_KEY, next);
-        } catch {}
-        applyLang(next);
+      document.querySelectorAll('.lang-toggle[data-lang]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const next = btn.getAttribute('data-lang');
+          try {
+            localStorage.setItem(STORAGE_KEY, next);
+          } catch {}
+          applyLang(next);
+        });
       });
 
       applyLang(currentLang);
