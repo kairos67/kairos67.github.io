@@ -506,6 +506,9 @@ function loadUserState() {
   const fallback = {
     lang: 'auto',
     ttsGender: 'auto', // 'auto' | 'male' | 'female'
+    ttsRate: 0.95, // 0.6 ~ 1.6
+    ttsVoiceName: '', // optional explicit SpeechSynthesisVoice.name
+    ttsAutoNext: true, // auto-advance to next chapter during reader TTS
     ttsBgmEnabled: true,
     theme: 'papyrus',
     bodyFontSize: 17,
@@ -624,18 +627,61 @@ function stopSpeech() {
   state.speaking = false;
 }
 
-// Pick a natural-sounding voice matching the target language and preferred gender.
-function pickBestVoice(lang) {
-  if (!('speechSynthesis' in window)) return null;
+// Return installed SpeechSynthesis voices matching a language prefix (e.g. 'ko').
+function getVoicesForLang(lang) {
+  if (!('speechSynthesis' in window)) return [];
   const voices = window.speechSynthesis.getVoices() || [];
   const prefix = String(lang || 'ko-KR').slice(0, 2).toLowerCase();
-  const candidates = voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
+  return voices.filter((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
+}
+
+function getTtsRate() {
+  const r = Number(state.user?.ttsRate);
+  if (!Number.isFinite(r)) return 0.95;
+  return Math.min(1.6, Math.max(0.6, r));
+}
+
+const MALE_VOICE_KW = [
+  'male', 'hombre', 'man', 'jorge', 'diego', 'enrique', 'pablo', 'carlos', 'miguel',
+  'david', 'daniel', 'aaron', 'alex', 'arthur', 'james', 'koc', 'kod', 'hyunwoo',
+  'jinho', 'injoon', 'bongjin', 'minsu', '민수', 'eddy', 'reed', 'rocko', 'grandpa',
+  'otoya', 'hattori', 'ichiro', 'keita',
+];
+const FEMALE_VOICE_KW = [
+  'female', 'mujer', 'woman', 'monica', 'paulina', 'lucia', 'maria', 'elena', 'sofia',
+  'samantha', 'victoria', 'karen', 'yuna', '유나', 'sora', '소라', 'kob', 'ksm', 'ism',
+  'sunhi', 'jiyun', 'shelley', 'sandy', 'flo', 'grandma', 'kyoko', 'o-ren', 'nanami',
+];
+
+function isLikelyMaleVoice(voice) {
+  if (!voice) return false;
+  const name = String(voice.name || '').toLowerCase();
+  return MALE_VOICE_KW.some((kw) => name.includes(kw));
+}
+
+function getTtsPitch(selectedVoice) {
+  const prefGender = state.user?.ttsGender || 'auto';
+  // On iOS devices where only the default female Korean voice (Yuna) is installed,
+  // slightly lower the pitch when the user explicitly requests a male voice.
+  if (!state.user?.ttsVoiceName && prefGender === 'male' && selectedVoice && !isLikelyMaleVoice(selectedVoice)) {
+    return 0.82;
+  }
+  return 1.0;
+}
+
+// Pick a natural-sounding voice matching the target language and preferred gender.
+function pickBestVoice(lang) {
+  const candidates = getVoicesForLang(lang);
   if (candidates.length === 0) return null;
 
+  const explicitName = state.user?.ttsVoiceName || '';
+  if (explicitName) {
+    const exact = candidates.find((v) => v.name === explicitName);
+    if (exact) return exact;
+  }
+
   const prefGender = state.user?.ttsGender || 'auto';
-  const maleKw = ['male', 'hombre', 'man', 'jorge', 'diego', 'enrique', 'pablo', 'carlos', 'miguel', 'david', 'daniel', 'aaron', 'alex', 'arthur', 'james', 'koc', 'kod', 'hyunwoo', 'jinho', 'injoon', 'bongjin'];
-  const femaleKw = ['female', 'mujer', 'woman', 'monica', 'paulina', 'lucia', 'maria', 'elena', 'sofia', 'samantha', 'victoria', 'karen', 'yuna', 'sora', 'kob', 'ksm', 'ism', 'sunhi', 'jiyun'];
-  const preferredKeywords = ['google', 'natural', 'enhanced', 'neural', 'premium', 'yuna', 'sora'];
+  const preferredKeywords = ['google', 'natural', 'enhanced', 'neural', 'premium', 'yuna', 'sora', 'minsu'];
 
   const scoreVoice = (v) => {
     const name = String(v.name || '').toLowerCase();
@@ -645,11 +691,11 @@ function pickBestVoice(lang) {
     }
     if (!v.localService) score += 1;
     if (prefGender === 'male') {
-      if (maleKw.some((kw) => name.includes(kw))) score += 10;
-      if (femaleKw.some((kw) => name.includes(kw))) score -= 5;
+      if (MALE_VOICE_KW.some((kw) => name.includes(kw))) score += 10;
+      if (FEMALE_VOICE_KW.some((kw) => name.includes(kw))) score -= 5;
     } else if (prefGender === 'female') {
-      if (femaleKw.some((kw) => name.includes(kw))) score += 10;
-      if (maleKw.some((kw) => name.includes(kw))) score -= 5;
+      if (FEMALE_VOICE_KW.some((kw) => name.includes(kw))) score += 10;
+      if (MALE_VOICE_KW.some((kw) => name.includes(kw))) score -= 5;
     }
     return score;
   };
@@ -668,8 +714,8 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   utter.lang = lang;
   const bestVoice = pickBestVoice(lang);
   if (bestVoice) utter.voice = bestVoice;
-  utter.rate = 0.94;
-  utter.pitch = 1.0;
+  utter.rate = getTtsRate();
+  utter.pitch = getTtsPitch(bestVoice);
   utter.onend = () => {
     if (token !== state.speechToken) return;
     const wasSpeaking = state.speaking;
@@ -693,7 +739,9 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
 }
 
 // Speak verses one by one with a 600ms breathing pause between verses.
-function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) {
+// When opts.continueSession is true (auto-advancing to the next chapter),
+// avoid calling speechSynthesis.cancel() so iOS Safari keeps the active audio session.
+function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, opts = {}) {
   if (!('speechSynthesis' in window)) {
     showToast(tr('이 브라우저는 음성 듣기(TTS)를 지원하지 않습니다.', 'Speech synthesis is not supported on this browser.'));
     return;
@@ -703,24 +751,33 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
     .filter((item) => String(item.text || '').trim().length > 0);
   if (items.length === 0) return;
 
-  stopSpeech();
-  scrollToTop();
+  if (opts.continueSession) {
+    state.speechToken += 1;
+    if (state.speechPauseTimer) {
+      clearTimeout(state.speechPauseTimer);
+      state.speechPauseTimer = null;
+    }
+  } else {
+    stopSpeech();
+    scrollToTop();
+  }
   const token = state.speechToken;
   const bestVoice = pickBestVoice(lang);
   state.speaking = true;
   startBgmIfEnabled();
-  render();
+  if (!opts.skipRender) render();
 
   let index = 0;
   const speakNext = () => {
     if (token !== state.speechToken) return;
     if (index >= items.length) {
+      if (typeof onFinished === 'function') {
+        const continued = onFinished();
+        if (continued === true) return;
+      }
       stopBgm();
       state.speaking = false;
       render();
-      if (typeof onFinished === 'function') {
-        onFinished();
-      }
       return;
     }
 
@@ -735,18 +792,19 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null) 
     const utter = new SpeechSynthesisUtterance(current.text);
     utter.lang = lang;
     if (bestVoice) utter.voice = bestVoice;
-    utter.rate = 0.94;
-    utter.pitch = 1.0;
+    utter.rate = getTtsRate();
+    utter.pitch = getTtsPitch(bestVoice);
     utter.onend = () => {
       if (token !== state.speechToken) return;
       index += 1;
       if (index >= items.length) {
+        if (typeof onFinished === 'function') {
+          const continued = onFinished();
+          if (continued === true) return;
+        }
         stopBgm();
         state.speaking = false;
         render();
-        if (typeof onFinished === 'function') {
-          onFinished();
-        }
         return;
       }
       state.speechPauseTimer = setTimeout(speakNext, 600);
@@ -1619,7 +1677,7 @@ function renderPlan(container) {
   });
 }
 
-async function renderBibleReader(container) {
+async function renderBibleReader(container, opts = {}) {
   const books = state.meta.books;
   const versions = state.meta.versions;
   const book = books.find((b) => b.bookNo === state.user.readerBookNo) || books[0];
@@ -1635,12 +1693,14 @@ async function renderBibleReader(container) {
     .join('');
 
   const bgmOn = !!state.user.ttsBgmEnabled;
+  const rateLabel = `${getTtsRate().toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
   container.innerHTML = `
     <div class="row-between" style="margin-bottom:8px">
       <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${getLang() === 'ko' ? `${chapter}장` : getLang() === 'ja' ? `${chapter}章` : chapter} ▾</button>
       <div class="row-wrap">
         <button class="btn btn-sm" id="btn-prev-ch">‹</button>
         <button class="btn btn-sm" id="btn-next-ch">›</button>
+        <button class="btn btn-sm" id="btn-tts-rate" title="${tr('낭독 속도 변경', 'Change TTS Speed', 'Velocidad TTS', '朗読速度')}">${rateLabel}</button>
         <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm-reader" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵' : '🔇'}</button>
         <button class="btn btn-sm" id="btn-tts-ch">${state.speaking ? '⏹' : '🔊'}</button>
       </div>
@@ -1653,6 +1713,17 @@ async function renderBibleReader(container) {
   document.getElementById('btn-prev-ch').onclick = () => moveChapter(-1, books);
   document.getElementById('btn-next-ch').onclick = () => moveChapter(1, books);
   document.getElementById('btn-toggle-bgm-reader').onclick = toggleBgm;
+  document.getElementById('btn-tts-rate').onclick = () => {
+    const steps = [0.8, 0.95, 1.1, 1.25, 1.4];
+    const cur = getTtsRate();
+    const next = steps.find((s) => s > cur + 0.02) || steps[0];
+    state.user.ttsRate = next;
+    saveUserState();
+    const lbl = `${next.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
+    const btn = document.getElementById('btn-tts-rate');
+    if (btn) btn.textContent = lbl;
+    showToast(tr(`낭독 속도: ${lbl}`, `TTS Speed: ${lbl}`, `Velocidad: ${lbl}`, `朗読速度: ${lbl}`));
+  };
   container.querySelectorAll('[data-vid]').forEach((btn) => {
     btn.onclick = () => {
       const vid = btn.dataset.vid;
@@ -1687,12 +1758,17 @@ async function renderBibleReader(container) {
   const sortedVerses = [...byVerse.keys()].sort((a, b) => a - b);
   const isDark = state.user.theme === 'dark';
 
-  document.getElementById('btn-tts-ch').onclick = () => {
-    if (state.speaking) {
-      stopSpeech();
-      render();
-      return;
+  const computeNextChapterTarget = (curBook, curCh) => {
+    if (curCh < curBook.chapterCount) {
+      return { bookNo: curBook.bookNo, chapter: curCh + 1 };
     }
+    if (curBook.bookNo < 66) {
+      return { bookNo: curBook.bookNo + 1, chapter: 1 };
+    }
+    return null;
+  };
+
+  const startChapterTts = (continueSession = false) => {
     const primary = active[0];
     const vMeta = versions.find((v) => v.versionId === primary);
     const verseItems = sortedVerses.map((vNo) => ({
@@ -1700,13 +1776,46 @@ async function renderBibleReader(container) {
       text: byVerse.get(vNo)[primary] || '',
     }));
     const langMap = { ko: 'ko-KR', en: 'en-US', es: 'es-US', ja: 'ja-JP', he: 'he-IL' };
+    const ttsLang = langMap[vMeta?.language] || 'ko-KR';
     const todayDay = state.planMap.get(state.daySeq);
     const todayEnd = computeTodayEndChapter(state.daySeq);
-    speakVersesSequentially(verseItems, langMap[vMeta?.language] || 'ko-KR', () => {
-      if (todayDay && todayEnd && book.bookNo === todayEnd.bookNo && chapter === todayEnd.chapter) {
-        promptTtsReadingComplete(todayDay);
-      }
-    });
+    const nextTarget = computeNextChapterTarget(book, chapter);
+
+    // Preload next book data while speaking so auto-advance has zero network delay on iOS Safari.
+    if (nextTarget && nextTarget.bookNo !== book.bookNo) {
+      active.forEach((vid) => fetchBook(vid, nextTarget.bookNo).catch(() => {}));
+    }
+
+    speakVersesSequentially(
+      verseItems,
+      ttsLang,
+      () => {
+        if (todayDay && todayEnd && book.bookNo === todayEnd.bookNo && chapter === todayEnd.chapter) {
+          promptTtsReadingComplete(todayDay);
+          return false;
+        }
+        if (state.user.ttsAutoNext !== false && nextTarget && state.tab === 2) {
+          state.user.readerBookNo = nextTarget.bookNo;
+          state.user.readerChapter = nextTarget.chapter;
+          saveUserState();
+          scrollToTop();
+          // Keep audio session alive and auto-start next chapter TTS.
+          renderBibleReader(container, { autoStartTts: true });
+          return true;
+        }
+        return false;
+      },
+      { continueSession, skipRender: continueSession },
+    );
+  };
+
+  document.getElementById('btn-tts-ch').onclick = () => {
+    if (state.speaking) {
+      stopSpeech();
+      render();
+      return;
+    }
+    startChapterTts(false);
   };
 
   const versesBox = document.getElementById('verses-box');
@@ -1752,6 +1861,10 @@ async function renderBibleReader(container) {
       openVerseSheet(book, chapter, vNo, verseCode, text);
     });
   });
+
+  if (opts.autoStartTts && state.tab === 2) {
+    startChapterTts(true);
+  }
 }
 
 function moveChapter(delta, books) {
@@ -2013,6 +2126,28 @@ function renderLibrary(container) {
   } else {
     const curLang = state.user.lang || 'auto';
     const curGender = state.user.ttsGender || 'auto';
+    const curRate = getTtsRate();
+    const curRateLabel = `${curRate.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
+    const curAutoNext = state.user.ttsAutoNext !== false;
+    const settingsTtsLang = getLang() === 'ja' ? 'ja-JP' : getLang() === 'es' ? 'es-US' : getLang() === 'en' ? 'en-US' : 'ko-KR';
+    const installedVoices = getVoicesForLang(settingsTtsLang);
+    const hasMaleVoice = installedVoices.some((v) => isLikelyMaleVoice(v));
+    const curVoiceName = state.user.ttsVoiceName || '';
+    const voiceOptionsHtml = [
+      `<option value="">${tr('자동 선택 (성별 기준)', 'Auto (by gender preference)', 'Automático', '自動選択')}</option>`,
+      ...installedVoices.map(
+        (v) => `<option value="${esc(v.name)}" ${curVoiceName === v.name ? 'selected' : ''}>${esc(v.name)} (${esc(v.lang)})</option>`,
+      ),
+    ].join('');
+    const iosMaleHint =
+      curGender === 'male' && !curVoiceName && !hasMaleVoice
+        ? `<p class="muted" style="margin:6px 0 0;font-size:0.78rem;color:var(--primary)">${tr(
+            '💡 현재 기기에 설치된 남성 음성이 없어 차분한 저음 톤으로 자동 보정됩니다. 아이폰에 남성 음성을 추가하려면 [설정 → 손쉬운 사용 → 음성 콘텐츠 → 음성 → 한국어]에서 남성 음성(민수 등)을 내려받으세요.',
+            '💡 No male voice detected on this device; using a deeper pitch automatically. On iPhone, download additional voices under Settings → Accessibility → Spoken Content → Voices.',
+            '💡 No se detectó voz masculina en este dispositivo; se ajusta automáticamente el tono. En iPhone puedes descargar más voces en Ajustes → Accesibilidad → Contenido leído → Voces.',
+            '💡 端末に男性音声が見つからないため低音トーンで自動補正します。iPhoneは[設定 → アクセシビリティ → 読み上げコンテンツ → 声]から追加できます。',
+          )}</p>`
+        : '';
     bodyHtml = `
       <div class="card">
         <div class="card-title">${tr('앱 언어 / Language / 日本語', 'Language / 言語 / 언어', 'Idioma / 言語 / 언어', '言語 / Language')}</div>
@@ -2026,17 +2161,28 @@ function renderLibrary(container) {
       </div>
 
       <div class="card">
-        <div class="card-title">${tr('성경 음성 듣기 (TTS)', 'Audio Voice (TTS)', 'Voz de Lectura (TTS)')}</div>
+        <div class="card-title">${tr('성경 음성 듣기 (TTS)', 'Audio Voice (TTS)', 'Voz de Lectura (TTS)', '聖書音声朗読 (TTS)')}</div>
         <div class="seg-group">
-          <button class="seg-btn ${curGender === 'auto' ? 'active' : ''}" data-gender-pick="auto">${tr('자동', 'Auto', 'Auto')}</button>
-          <button class="seg-btn ${curGender === 'male' ? 'active' : ''}" data-gender-pick="male">${tr('남성 우선', 'Male', 'Voz Masculina')}</button>
-          <button class="seg-btn ${curGender === 'female' ? 'active' : ''}" data-gender-pick="female">${tr('여성 우선', 'Female', 'Voz Femenina')}</button>
+          <button class="seg-btn ${curGender === 'auto' ? 'active' : ''}" data-gender-pick="auto">${tr('자동', 'Auto', 'Auto', '自動')}</button>
+          <button class="seg-btn ${curGender === 'male' ? 'active' : ''}" data-gender-pick="male">${tr('남성 우선', 'Male', 'Voz Masculina', '男性優先')}</button>
+          <button class="seg-btn ${curGender === 'female' ? 'active' : ''}" data-gender-pick="female">${tr('여성 우선', 'Female', 'Voz Femenina', '女性優先')}</button>
+        </div>
+        <label class="q-label" style="margin-top:10px">${tr('기기 설치 목소리 직접 선택', 'Select Device Voice', 'Seleccionar Voz del Dispositivo', '端末の音声を直接選択')} (${installedVoices.length})</label>
+        <select id="sel-tts-voice" style="width:100%">${voiceOptionsHtml}</select>
+        ${iosMaleHint}
+        <label class="q-label" style="margin-top:10px">${tr('낭독 속도', 'Reading Speed', 'Velocidad de lectura', '朗読速度')} (<span id="lbl-tts-rate">${curRateLabel}</span>)</label>
+        <input type="range" id="rng-tts-rate" min="0.6" max="1.6" step="0.05" value="${curRate}" style="width:100%" />
+        <div class="row-between" style="margin-top:10px">
+          <span style="font-size:0.86rem;font-weight:600">${tr('⏭ 장 끝나면 다음 장 자동 이어 듣기', '⏭ Auto-advance to next chapter', '⏭ Avanzar automáticamente de capítulo', '⏭ 次の章へ自動で続けて朗読')}</span>
+          <button class="btn btn-sm ${curAutoNext ? 'btn-primary' : ''}" id="btn-setting-autonext">${curAutoNext ? 'ON' : 'OFF'}</button>
         </div>
         <div class="row-between" style="margin-top:10px">
-          <span style="font-size:0.86rem;font-weight:600">${tr('🎹 낭독 시 잔잔한 피아노 배경음악', '🎹 Calm Piano BGM during TTS', '🎹 Música de piano al escuchar')}</span>
+          <span style="font-size:0.86rem;font-weight:600">${tr('🎹 낭독 시 잔잔한 피아노 배경음악', '🎹 Calm Piano BGM during TTS', '🎹 Música de piano al escuchar', '🎹 朗読時のピアノBGM')}</span>
           <button class="btn btn-sm ${state.user.ttsBgmEnabled ? 'btn-primary' : ''}" id="btn-setting-bgm">${state.user.ttsBgmEnabled ? 'ON' : 'OFF'}</button>
         </div>
-        <p class="muted" style="margin:6px 0 0;font-size:0.8rem">${tr('기기에 설치된 가장 자연스러운 음성(남성/여성)을 우선 선택합니다.', 'Prioritizes the most natural voice matching your preference on this device.', 'Prioriza la voz más natural disponible en tu dispositivo.')}</p>
+        <div style="margin-top:10px">
+          <button class="btn btn-sm btn-full" id="btn-preview-tts">${state.speaking ? tr('⏹ 미리듣기 중지', '⏹ Stop Preview', '⏹ Detener', '⏹ 試聴停止') : tr('🔊 선택한 목소리·속도 미리듣기', '🔊 Preview Voice & Speed', '🔊 Probar voz y velocidad', '🔊 音声と速度を試聴')}</button>
+        </div>
       </div>
 
       <div class="card">
@@ -2098,9 +2244,47 @@ function renderLibrary(container) {
   container.querySelectorAll('[data-gender-pick]').forEach((btn) => {
     btn.onclick = () => {
       state.user.ttsGender = btn.dataset.genderPick;
+      state.user.ttsVoiceName = '';
       saveUserState();
       render();
     };
+  });
+
+  document.getElementById('sel-tts-voice')?.addEventListener('change', (e) => {
+    state.user.ttsVoiceName = e.target.value || '';
+    saveUserState();
+    render();
+  });
+
+  document.getElementById('rng-tts-rate')?.addEventListener('input', (e) => {
+    const val = Number(e.target.value);
+    state.user.ttsRate = val;
+    saveUserState();
+    const lbl = document.getElementById('lbl-tts-rate');
+    if (lbl) lbl.textContent = `${val.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
+  });
+
+  document.getElementById('btn-setting-autonext')?.addEventListener('click', () => {
+    state.user.ttsAutoNext = state.user.ttsAutoNext === false ? true : false;
+    saveUserState();
+    render();
+  });
+
+  document.getElementById('btn-preview-tts')?.addEventListener('click', () => {
+    if (state.speaking) {
+      stopSpeech();
+      render();
+      return;
+    }
+    const lang = getLang();
+    const ttsLang = lang === 'ja' ? 'ja-JP' : lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
+    const sample = tr(
+      '태초에 하나님이 천지를 창조하시니라. 나도성경일독과 함께 매일 말씀을 들어보세요.',
+      'In the beginning, God created the heavens and the earth.',
+      'En el principio creó Dios los cielos y la tierra.',
+      'はじめに神は天と地とを創造された。',
+    );
+    speakText(sample, ttsLang);
   });
 
   document.getElementById('btn-setting-bgm')?.addEventListener('click', toggleBgm);
@@ -2224,6 +2408,13 @@ async function bootstrap() {
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Refresh settings view once iOS/browser finishes loading SpeechSynthesis voices asynchronously.
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      if (state.tab === 3 && state.libSeg === 'settings') render();
+    });
   }
 
   // Immediately stop TTS and Piano BGM when the browser tab/app moves to background.
