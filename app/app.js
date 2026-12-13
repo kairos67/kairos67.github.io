@@ -2260,7 +2260,7 @@ function renderLibrary(container) {
 
       <div class="card">
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright', 'Información y Derechos', 'アプリ情報・著作権')}</div>
-        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.6.0</strong></p>
+        <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.7.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:", 'Novedades:', '更新履歴:')} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History', 'Ver Historial', 'バージョン履歴を見る')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:', 'Blog:', '開発者ブログ:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
