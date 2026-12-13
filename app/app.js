@@ -482,7 +482,7 @@ const state = {
   bookCache: new Map(),
   xrefCache: new Map(),
   tab: 0,
-  libSeg: 'notes', // 'notes' | 'highlights' | 'confession' | 'settings'
+  libSeg: 'settings', // 'notes' | 'highlights' | 'confession' | 'settings'
   confessionIdx: 0,
   daySeq: 1,
   overviewExpanded: true,
