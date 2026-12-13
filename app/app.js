@@ -491,8 +491,20 @@ const state = {
   speaking: false,
   speechToken: 0,
   speechPauseTimer: null,
+  notice: null,
+  noticeDismissed: false,
   user: loadUserState(),
 };
+
+function trackEvent(name, params = {}) {
+  try {
+    if (typeof window.gtag === 'function') {
+      window.gtag('event', name, params);
+    }
+  } catch {
+    // Ignore analytics errors when offline or blocked.
+  }
+}
 
 function loadUserState() {
   const sysCode = (navigator.language || 'ko').toLowerCase();
@@ -734,6 +746,7 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   };
   state.speaking = true;
   startBgmIfEnabled();
+  trackEvent('tts_started', { lang, source: 'overview' });
   window.speechSynthesis.speak(utter);
   render();
 }
@@ -765,6 +778,9 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
   const bestVoice = pickBestVoice(lang);
   state.speaking = true;
   startBgmIfEnabled();
+  if (!opts.continueSession) {
+    trackEvent('tts_started', { lang, source: 'reader' });
+  }
   if (!opts.skipRender) render();
 
   let index = 0;
@@ -1189,6 +1205,9 @@ function openCompletionShareCard(day) {
 async function showHeartMoodSheet(catIdx, pageOffset = 0) {
   const cat = HEART_MOOD_CATEGORIES[catIdx];
   if (!cat) return;
+  if (pageOffset === 0) {
+    trackEvent('heart_verse_opened', { category: cat.en });
+  }
   const lang = getLang();
   const versionId = lang === 'ja' ? 'jpn_kougo' : lang === 'es' ? 'rv1909' : lang === 'en' ? 'web' : 'krv';
   const ttsLang = lang === 'ja' ? 'ja-JP' : lang === 'es' ? 'es-US' : lang === 'en' ? 'en-US' : 'ko-KR';
@@ -1392,7 +1411,22 @@ function renderToday(container) {
 
   const bgmOn = !!state.user.ttsBgmEnabled;
 
+  const activeNoticeText = (() => {
+    if (state.noticeDismissed || !state.notice?.enabled) return null;
+    const l = getLang();
+    const txt = String(state.notice[l] || state.notice.ko || '').trim();
+    return txt || null;
+  })();
+  const noticeBannerHtml = activeNoticeText
+    ? `
+      <div class="card card-accent row-between" id="remote-notice-banner" style="gap:10px">
+        <div style="font-size:0.86rem;font-weight:600;line-height:1.45">📢 ${esc(activeNoticeText)}</div>
+        <button class="btn btn-sm" id="btn-dismiss-notice" aria-label="${tr('닫기', 'Dismiss', 'Cerrar', '閉じる')}">✕</button>
+      </div>`
+    : '';
+
   container.innerHTML = `
+    ${noticeBannerHtml}
     ${topBanner}
     <div class="card">
       <div class="row-between">
@@ -1448,6 +1482,11 @@ function renderToday(container) {
       </div>
     </div>
   `;
+
+  document.getElementById('btn-dismiss-notice')?.addEventListener('click', () => {
+    state.noticeDismissed = true;
+    render();
+  });
 
   document.getElementById('btn-start-journey')?.addEventListener('click', () => {
     const now = new Date();
@@ -1527,6 +1566,7 @@ function renderToday(container) {
   document.getElementById('btn-toggle-done')?.addEventListener('click', () => {
     const nextDone = !prog.done;
     setDayProgress(roundNo, day.daySeq, { done: nextDone });
+    if (nextDone) trackEvent('day_completed', { day_seq: day.daySeq });
     showToast(nextDone ? tr('수고하셨습니다! 오늘 분량을 완독하셨습니다. 😊', "Well done! Today's reading is stamped complete. 😊") : tr('읽음 상태가 취소되었습니다.', 'Completion status removed.'));
     render();
     if (nextDone) openCompletionShareCard(day);
@@ -2431,6 +2471,7 @@ async function bootstrap() {
 
   document.getElementById('btn-help').addEventListener('click', showHelpSheet);
   document.getElementById('btn-share-app').addEventListener('click', () => {
+    trackEvent('app_shared', { platform: 'web' });
     const msg =
       '나도성경일독 (me2Bible 2.0) 앱을 추천합니다!\n' +
       '"이와 같이 우리 많은 사람이 그리스도 안에서 한 몸이 되어 서로 지체가 되었느니라" (롬 12:5)\n\n' +
@@ -2446,9 +2487,21 @@ async function bootstrap() {
   document.querySelectorAll('.nav-item').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.tab = Number(btn.dataset.tab);
+      trackEvent('tab_selected', { tab_index: state.tab });
       render();
     });
   });
+
+  // Non-blocking remote notice fetch (never delays offline startup).
+  fetch('./data/notice.json', { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      if (data && data.enabled) {
+        state.notice = data;
+        if (state.tab === 0) render();
+      }
+    })
+    .catch(() => {});
 
   try {
     const [metaRes, planRes] = await Promise.all([fetch('./data/meta.json'), fetch('./data/plan.json')]);
