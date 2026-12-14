@@ -1392,6 +1392,9 @@ function showHelpSheet() {
     <p><strong>${tr('2. 5개 공개 도메인 역본 대조:', '2. 5 Offline Translations:')}</strong> ${tr('개역한글·WEB·KJV·히브리어(WLC)·일본어 구어역을 한 화면에서 대조하고 관주·형광펜을 기록할 수 있습니다.', 'Compare WEB, KJV, Korean (KRV), Hebrew (WLC), and Japanese side-by-side with highlights and cross-references.')}</p>
     <p><strong>${tr(`3. 아이폰 홈 화면에 추가 (${isIos ? '현재 iOS 기기' : 'Safari 안내'}):`, `3. Add to iPhone Home Screen (${isIos ? 'iOS Detected' : 'Safari Guide'}):`)}</strong><br/>
        ${tr('Safari 하단 <strong>공유(↑)</strong> 버튼 → <strong>[홈 화면에 추가]</strong>를 누르면 일반 앱처럼 전체 화면으로 실행됩니다.', 'Tap Safari <strong>Share (↑)</strong> → <strong>Add to Home Screen</strong> to launch like a native full-screen app.')}</p>
+    <a class="btn btn-primary btn-full" href="../guide.html?lang=${getLang()}" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:12px 0">
+      ${tr('🖼️ 1~12편 그림 사용 설명서 보기', '🖼️ Open Visual User Guide', '🖼️ Abrir Guía Visual', '🖼️ 画像付き使い方ガイドを見る')}
+    </a>
     <div class="divider"></div>
     <p class="muted" style="text-align:center">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
   `);
@@ -2327,6 +2330,7 @@ function renderLibrary(container) {
         <div class="card-title">${tr('앱 정보 및 저작권', 'App Info & Copyright', 'Información y Derechos', 'アプリ情報・著作権')}</div>
         <p style="margin:4px 0"><strong>${tr('나도성경일독 (me2Bible)', 'me2Bible', 'me2Bible', 'me2Bible')} Web/PWA v2.7.0</strong></p>
         <p class="muted" style="margin:4px 0">© 2026 Kairos J. (Kairosys). All rights reserved.</p>
+        <p class="muted" style="margin:4px 0">${tr('그림 사용 설명서:', 'Visual User Guide:', 'Guía Visual:', '使い方ガイド:')} <a href="../guide.html?lang=${getLang()}" target="_blank" rel="noopener noreferrer">${tr('1~12편 그림 매뉴얼 열기', 'Open Visual Guide', 'Abrir Guía Visual', '画像付きガイドを開く')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('업데이트 내역:', "What's New:", 'Novedades:', '更新履歴:')} <a href="../changelog.html">${tr('버전별 히스토리 보기', 'View Release History', 'Ver Historial', 'バージョン履歴を見る')}</a></p>
         <p class="muted" style="margin:4px 0">${tr('개발자 블로그:', 'Developer Blog:', 'Blog:', '開発者ブログ:')} <a href="https://blog.naver.com/kairosys/224500129600" target="_blank" rel="noopener noreferrer">blog.naver.com/kairosys</a></p>
       </div>`;
