@@ -11,12 +11,12 @@
   </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>나도성경일독 (me2Bible) 1~12편 그림 사용 설명서 | 아이폰·안드로이드 완벽 가이드</title>
-  <meta name="description" content="나도성경일독(me2Bible) 1편부터 12편까지 실제 화면 번호 캡처로 쉽게 따라 하는 사용 설명서. 성경일독 시작, 52주표, 2독/3독, 초기화, 아이폰 설치 및 밤샘 오디오 성경(TTS) 안내." />
+  <title>나도성경일독 (me2Bible) 1~12편 그림 사용 설명서 | Visual User Guide</title>
+  <meta name="description" content="나도성경일독(me2Bible) 한국어·English·Español·日本語 그림 사용 설명서. 성경일독 시작, 52주표, 2독/3독, 초기화, 아이폰 설치 및 오디오 성경(TTS) 완벽 안내." />
   <link rel="canonical" href="https://kairos67.github.io/guide.html" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="나도성경일독 (me2Bible) 1~12편 그림 사용 설명서" />
-  <meta property="og:description" content="실제 앱 화면 번호 캡처로 1분 만에 따라 하는 나도성경일독 완벽 가이드 (Android & iPhone/Web)." />
+  <meta property="og:title" content="나도성경일독 (me2Bible) 그림 사용 설명서 | Visual Guide" />
+  <meta property="og:description" content="실제 앱 화면 캡처로 쉽게 따라 하는 나도성경일독 4개 국어 가이드 (Android & iPhone/Web)." />
   <meta property="og:url" content="https://kairos67.github.io/guide.html" />
   <meta property="og:image" content="https://kairos67.github.io/assets/feature_graphic_1024x500.png" />
   <link rel="icon" type="image/png" href="./assets/app_icon_512x512.png" />
@@ -38,7 +38,7 @@
       padding: 0 14px 64px;
       background: var(--bg);
       color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Hiragino Sans", "Yu Gothic", sans-serif;
       line-height: 1.72;
     }
     .wrap {
@@ -61,7 +61,28 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
+    }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .lang-btn {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
     }
     .nav-btn {
       display: inline-block;
@@ -131,7 +152,7 @@
       border-radius: 18px;
       margin-bottom: 22px;
       overflow: hidden;
-      scroll-margin-top: 112px;
+      scroll-margin-top: 145px;
       box-shadow: 0 2px 10px rgba(44, 33, 22, 0.04);
     }
     .ep-head {
@@ -201,22 +222,29 @@
     <header class="sticky-header">
       <div class="top-actions">
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="nav-btn" href="./">← 홈으로</a>
-          <a class="nav-btn" href="./manual.html">요약 매뉴얼</a>
-          <a class="nav-btn" href="./changelog.html">업데이트 내역</a>
+          <a class="nav-btn" href="./" id="lnk-home">← 홈으로</a>
+          <a class="nav-btn" href="./manual.html" id="lnk-manual">요약 매뉴얼</a>
+          <a class="nav-btn" href="./changelog.html" id="lnk-changelog">업데이트 내역</a>
         </div>
-        <a class="nav-btn primary" href="./app/">📱 아이폰/웹 바로 열기</a>
+        <a class="nav-btn primary" href="./app/" id="lnk-app">📱 아이폰/웹 바로 열기</a>
       </div>
-      <nav class="ep-pills" aria-label="매뉴얼 회차 바로가기">
-        <a href="#ep1">1편</a><a href="#ep2">2편</a><a href="#ep3">3편</a><a href="#ep4">4편</a><a href="#ep5">5편</a><a href="#ep6">6편</a><a href="#ep7">7편</a><a href="#ep8">8편</a><a href="#ep9">9편</a><a href="#ep10">10편</a><a href="#ep11" class="pill-ios">🍎 11편 아이폰</a><a href="#ep12" class="pill-new">📘 12편 시작·2독</a>
-      </nav>
+      <div class="lang-bar" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" data-glang="ko">한국어 (1~12편)</button>
+        <button type="button" class="lang-btn" data-glang="en">English</button>
+        <button type="button" class="lang-btn" data-glang="es">Español</button>
+        <button type="button" class="lang-btn" data-glang="ja">日本語</button>
+      </div>
+      <nav class="ep-pills" id="pills-ko" aria-label="매뉴얼 회차 바로가기"><a href="#ep1">1편</a><a href="#ep2">2편</a><a href="#ep3">3편</a><a href="#ep4">4편</a><a href="#ep5">5편</a><a href="#ep6">6편</a><a href="#ep7">7편</a><a href="#ep8">8편</a><a href="#ep9">9편</a><a href="#ep10">10편</a><a href="#ep11" class="pill-ios">🍎 11편 아이폰</a><a href="#ep12" class="pill-new">📘 12편 시작·2독</a></nav>
+      <nav class="ep-pills" id="pills-en" style="display:none" aria-label="Guide sections"><a href="#en-c1">1. Start Day 1</a><a href="#en-c2">2. 52-Week & Rounds</a><a href="#en-c3">3. Bible & Audio</a><a href="#en-c4">4. Notes & Creeds</a><a href="#en-c5">5. iPhone Setup & Night</a><a href="#en-c6">6. PDF, Backup & Reset</a></nav>
+      <nav class="ep-pills" id="pills-es" style="display:none" aria-label="Secciones de la guía"><a href="#es-c1">1. Iniciar Día 1</a><a href="#es-c2">2. Plan 52 Semanas</a><a href="#es-c3">3. Biblia y Audio</a><a href="#es-c4">4. Notas y Credos</a><a href="#es-c5">5. iPhone y Audio</a><a href="#es-c6">6. PDF y Respaldo</a></nav>
+      <nav class="ep-pills" id="pills-ja" style="display:none" aria-label="ガイド目次"><a href="#ja-c1">1. 1日目を開始</a><a href="#ja-c2">2. 52週表・第2読</a><a href="#ja-c3">3. 聖書対照・朗読</a><a href="#ja-c4">4. ノート・信条</a><a href="#ja-c5">5. iPhone・夜間朗読</a><a href="#ja-c6">6. PDF・初期化</a></nav>
     </header>
 
-    <section class="hero-box">
-      <h1>📖 나도성경일독 (me2Bible) 1~12편 그림 사용 설명서</h1>
-      <p>버튼 하나하나에 빨간 번호를 붙여 누구나 1분 만에 따라 하실 수 있도록 정리했습니다. 위 번호 버튼을 누르면 원하시는 편으로 바로 이동합니다.</p>
-    </section>
-
+    <div id="guide-ko" class="lang-section">
+      <section class="hero-box">
+        <h1>📖 나도성경일독 (me2Bible) 1~12편 그림 사용 설명서</h1>
+        <p>버튼 하나하나에 빨간 번호를 붙여 누구나 1분 만에 따라 하실 수 있도록 정리했습니다. 위 번호 버튼을 누르면 원하시는 편으로 바로 이동합니다.</p>
+      </section>
       <article class="ep-card" id="ep1">
         <div class="ep-head">
           <span class="ep-badge">제1편</span>
@@ -2426,11 +2454,329 @@
           </p>
         </div>
       </article>
+    </div>
+
+    <div id="guide-en" class="lang-section" style="display:none">
+      <section class="hero-box">
+        <h1>📖 me2Bible Visual User Guide</h1>
+        <p>Step-by-step illustrated guide for Android & iPhone/Web (Start Day 1, 52-Week Plan, Round 2/3, Audio TTS & Backup).</p>
+      </section>
+      <article class="ep-card" id="en-c1">
+        <div class="ep-head">
+          <span class="ep-badge">Step 1</span>
+          <h2>Getting Started: Start Day 1, Read & Stamp Complete</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/19_guide_start_day1.png" alt="Getting Started: Start Day 1, Read & Stamp Complete" loading="lazy" /></figure>
+          <p><strong>1. Tap [Start Day 1]:</strong> On your first day, tap the brown <strong>[Start Day 1]</strong> button at the top of the Today tab. Today's date is saved so the app automatically guides your daily schedule from tomorrow onward.</p>
+<p><strong>2. Read Today's Overview &amp; Passage:</strong> Listen to or read Today's Overview for historical context, then tap <strong>[📖 Read Today's Passage]</strong> to jump directly to today's chapters.</p>
+<p><strong>3. Stamp Today Complete:</strong> After finishing your reading in the Bible tab, return to the <strong>Today</strong> tab, scroll to the bottom, and tap <strong>[Stamp Today Complete]</strong>. This turns the day green on your 52-week heatmap and increases your 🔥 streak.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="en-c2">
+        <div class="ep-head">
+          <span class="ep-badge">Step 2</span>
+          <h2>52-Week Plan, Heatmap & Multi-Round (Round 2, 3...)</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/20_guide_52week_rounds.png" alt="52-Week Plan, Heatmap & Multi-Round (Round 2, 3...)" loading="lazy" /></figure>
+          <p>• <strong>5+2 Rhythm (364 Days):</strong> Read Mon–Fri (~15 min/day), use Saturday for catch-up, and Sunday for worship &amp; historic creeds. Weekends never break your weekday 🔥 streak (Sabbath Protection).</p>
+<p>• <strong>Start Round 2 / Round 3 ([⊕ New Round]):</strong> To start a fresh reading round while keeping your Round 1 history intact, tap <strong>[⊕ New Round]</strong> at the top-right of the 52-Week tab. Switch between rounds anytime using the top-left <strong>Round N ▾</strong> dropdown.</p>
+<p>• <strong>Catch Up Easily:</strong> Toggle <strong>[Incomplete only]</strong> to filter unfinished weeks, and tap any week card to open its Mon–Sun list and jump straight to missed days.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="en-c3">
+        <div class="ep-head">
+          <span class="ep-badge">Step 3</span>
+          <h2>Bible Reader: 6 Offline Translations, Search & Audio TTS</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/17_ios_reader_tts_speed.png" alt="Bible Reader: 6 Offline Translations, Search & Audio TTS" loading="lazy" /></figure>
+          <p>• <strong>6 Built-in Offline Translations:</strong> WEB (English), KJV (English), Korean KRV (1961), Spanish RV1909, Japanese Kougoyaku (1955), and Hebrew WLC (OT). Select multiple version chips to compare side-by-side offline.</p>
+<p>• <strong>Continuous Audio Bible (🔊) &amp; Speed Control:</strong> Tap <strong>🔊</strong> to listen verse-by-verse with a calm 0.6s pause and automatic next-chapter continuation. Tap the <strong>0.95x</strong> speed button in the top bar to cycle <code>0.8x → 0.95x → 1.1x → 1.25x → 1.4x</code>.</p>
+<p>• <strong>Piano BGM (🎵):</strong> Toggle gentle piano background music while listening or meditating.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="en-c4">
+        <div class="ep-head">
+          <span class="ep-badge">Step 4</span>
+          <h2>Highlights, Cross-References, Verse Cards & 4 Creeds</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/03_verse_sheet_buttons.png" alt="Highlights, Cross-References, Verse Cards & 4 Creeds" loading="lazy" /></figure>
+          <p>• <strong>Tap Any Verse:</strong> Highlight in 4 colors, save a personal note, create an image Verse Card (Papyrus / White / Night Gold), or jump to any of <strong>31,619 cross-references</strong>.</p>
+<p>• <strong>4 Historic Christian Creeds:</strong> Read the Apostles' Creed, Lord's Prayer, Ten Commandments, and Nicene Creed under <strong>Library &amp; Settings &gt; Creeds</strong> or on Sunday Today cards.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="en-c5">
+        <div class="ep-head">
+          <span class="ep-badge">Step 5</span>
+          <h2>iPhone (iOS) 10-Second Safari Install & Night Listening</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/18_ios_settings_tts_voice.png" alt="iPhone (iOS) 10-Second Safari Install & Night Listening" loading="lazy" /></figure>
+          <p><strong>🍎 Install on iPhone Home Screen (No App Store needed):</strong><br/>1. Open <code>https://kairos67.github.io/app/</code> in <strong>Safari</strong> (if opened inside KakaoTalk/WhatsApp, tap the bottom-right Safari compass icon first).<br/>2. Tap Safari's bottom <strong>Share (↑)</strong> button → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</p>
+<p><strong>🔊 iPhone Voice, Silent Mode &amp; Night Listening Tips:</strong><br/>• Keep the physical iPhone side <strong>Silent switch OFF</strong> for Safari web TTS.<br/>• Under <strong>Library &amp; Settings &gt; Settings</strong>, choose your device voice, adjust speed (<code>0.6x–1.6x</code>), and turn ON <strong>🌙 Keep screen awake for night listening</strong> (best with Dark theme + lowest screen brightness).</p>
+        </div>
+      </article>
+      <article class="ep-card" id="en-c6">
+        <div class="ep-head">
+          <span class="ep-badge">Step 6</span>
+          <h2>4-Language PDF Journal, JSON Backup/Restore & Reset</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/22_guide_settings_reset_sleep.png" alt="4-Language PDF Journal, JSON Backup/Restore & Reset" loading="lazy" /></figure>
+          <p>• <strong>Export 1-Year Meditation Journal (PDF):</strong> Open <strong>Library &amp; Settings &gt; Notes</strong> and tap Export PDF to save or print all your Q1–Q4 reflections.</p>
+<p>• <strong>JSON Backup &amp; Restore:</strong> Export a backup JSON file before switching phones and import it anytime on your new device.</p>
+<p>• <strong>Reset Round vs New Round:</strong> Use <strong>[↺ Reset Round]</strong> only if you want to erase completion marks in the current round; use <strong>[⊕ New Round]</strong> on the 52-Week tab to preserve Round 1 and start Round 2.</p>
+        </div>
+      </article>
+    </div>
+
+    <div id="guide-es" class="lang-section" style="display:none">
+      <section class="hero-box">
+        <h1>📖 Guía Visual de me2Bible</h1>
+        <p>Guía ilustrada paso a paso para Android y iPhone/Web (Día 1, Plan de 52 Semanas, Nueva Lectura, Audio TTS y Respaldo).</p>
+      </section>
+      <article class="ep-card" id="es-c1">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 1</span>
+          <h2>Cómo Empezar: Iniciar Día 1, Leer y Marcar Completado</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/09_today_spanish.png" alt="Cómo Empezar: Iniciar Día 1, Leer y Marcar Completado" loading="lazy" /></figure>
+          <p><strong>1. Toca [Iniciar Día 1]:</strong> Al abrir la app por primera vez, toca el botón <strong>[Iniciar Día 1]</strong> en la parte superior de Hoy. Tu fecha de inicio quedará guardada para guiarte automáticamente cada día.</p>
+<p><strong>2. Lee el Panorama y el Pasaje de Hoy:</strong> Escucha o lee el Panorama de Hoy para entender el contexto y toca <strong>[📖 Leer Pasaje de Hoy]</strong> para ir directo a los capítulos.</p>
+<p><strong>3. Marcar Completado:</strong> Al terminar la lectura, regresa a la pestaña <strong>Hoy</strong>, baja hasta el final y toca <strong>[Marcar Completado]</strong> para registrar tu avance en el mapa de 52 semanas y tu racha 🔥.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="es-c2">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 2</span>
+          <h2>Plan de 52 Semanas, Mapa Anual y Nueva Lectura (2ª, 3ª...)</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/09b_plan_spanish.png" alt="Plan de 52 Semanas, Mapa Anual y Nueva Lectura (2ª, 3ª...)" loading="lazy" /></figure>
+          <p>• <strong>Ritmo 5+2 (364 Días):</strong> Lee de lunes a viernes (~15 min/día), usa el sábado para ponerte al día y el domingo para adoración y credos. Los fines de semana nunca rompen tu racha semanal.</p>
+<p>• <strong>Nueva Lectura ([⊕ Nueva Lectura]):</strong> Cuando termines el año (o quieras comenzar otra lectura conservando la 1ª), toca <strong>[⊕ Nueva Lectura]</strong> en la pestaña 52 Sem. Cambia entre lecturas en el menú <strong>Lectura N ▾</strong>.</p>
+<p>• <strong>Filtro Incompletas:</strong> Activa <strong>[Incompletas]</strong> y toca cualquier semana para saltar directo a los días pendientes.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="es-c3">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 3</span>
+          <h2>Lectura Bíblica: 6 Versiones Offline, Búsqueda y Audio TTS</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/10_bible_spanish_rv1909.png" alt="Lectura Bíblica: 6 Versiones Offline, Búsqueda y Audio TTS" loading="lazy" /></figure>
+          <p>• <strong>6 Traducciones 100% Sin Internet:</strong> Reina-Valera 1909 (Español), WEB y KJV (Inglés), Coreano KRV, Japonés Kougoyaku y Hebreo WLC. Activa varios chips para compararlas lado a lado.</p>
+<p>• <strong>Audio Continuo (🔊) y Velocidad:</strong> Toca <strong>🔊</strong> para escuchar versículo por versículo con avance automático al siguiente capítulo. Usa el botón de velocidad (<code>0.8x–1.4x</code>) y el botón de Piano BGM (🎵).</p>
+        </div>
+      </article>
+      <article class="ep-card" id="es-c4">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 4</span>
+          <h2>Resaltador, Referencias Cruzadas, Tarjetas y Credos Históricos</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/09c_verse_sheet_spanish.png" alt="Resaltador, Referencias Cruzadas, Tarjetas y Credos Históricos" loading="lazy" /></figure>
+          <p>• <strong>Toca Cualquier Versículo:</strong> Resalta en 4 colores, guarda notas personales, comparte tarjetas con diseño o salta a cualquiera de las <strong>31,619 referencias cruzadas</strong>.</p>
+<p>• <strong>4 Credos Históricos:</strong> Credo de los Apóstoles, Padre Nuestro, Diez Mandamientos y Credo Niceno disponibles en <strong>Biblioteca y Ajustes &gt; Credos</strong>.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="es-c5">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 5</span>
+          <h2>Instalación en iPhone (10 seg) y Consejos de Audio Nocturno</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/18_ios_settings_tts_voice.png" alt="Instalación en iPhone (10 seg) y Consejos de Audio Nocturno" loading="lazy" /></figure>
+          <p><strong>🍎 Instalar en Pantalla de Inicio (iPhone / Safari):</strong><br/>1. Abre <code>https://kairos67.github.io/app/</code> en <strong>Safari</strong>.<br/>2. Toca el botón inferior <strong>Compartir (↑)</strong> → <strong>Añadir a pantalla de inicio</strong> → <strong>Añadir</strong>.</p>
+<p><strong>🔊 Consejos de Voz y Modo Nocturno en iPhone:</strong><br/>• Mantén desactivado el interruptor lateral de silencio del iPhone para escuchar TTS en Safari.<br/>• En <strong>Ajustes</strong>, elige la voz de tu dispositivo, regula la velocidad (<code>0.6x–1.6x</code>) y activa <strong>🌙 Mantener pantalla activa de noche</strong> junto con el tema Oscuro.</p>
+        </div>
+      </article>
+      <article class="ep-card" id="es-c6">
+        <div class="ep-head">
+          <span class="ep-badge">Paso 6</span>
+          <h2>Diario en PDF (4 Idiomas), Respaldo JSON y Reinicio</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/22_guide_settings_reset_sleep.png" alt="Diario en PDF (4 Idiomas), Respaldo JSON y Reinicio" loading="lazy" /></figure>
+          <p>• <strong>Exportar Diario PDF:</strong> En <strong>Biblioteca y Ajustes &gt; Notas</strong> puedes imprimir o guardar tu diario anual en PDF.</p>
+<p>• <strong>Respaldo y Restauración JSON:</strong> Exporta tus datos en JSON al cambiar de teléfono e impórtalos cuando quieras.</p>
+<p>• <strong>Reiniciar vs Nueva Lectura:</strong> Usa <strong>[↺ Reiniciar]</strong> solo para borrar las marcas de la lectura actual; para conservar la Lectura 1 y empezar la 2, usa <strong>[⊕ Nueva Lectura]</strong> en 52 Sem.</p>
+        </div>
+      </article>
+    </div>
+
+    <div id="guide-ja" class="lang-section" style="display:none">
+      <section class="hero-box">
+        <h1>📖 me2Bible 画像付き使い方ガイド</h1>
+        <p>Android・iPhone/Web対応の図解マニュアル（1日目開始・52週表・第2読・音声朗読TTS・バックアップ）。</p>
+      </section>
+      <article class="ep-card" id="ja-c1">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 1</span>
+          <h2>はじめ方：1日目を開始 → 本文を読む → 完読スタンプ</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/14_v25_today_japanese.png" alt="はじめ方：1日目を開始 → 本文を読む → 完読スタンプ" loading="lazy" /></figure>
+          <p><strong>1. [1日目を開始] をタップ：</strong> 初めてアプリを開いたら、今日タブ上部の <strong>[1日目を開始]</strong> ボタンを押してください。開始日が保存され、翌日から自動で今日の箇所が表示されます。</p>
+<p><strong>2. 今日の聖書概観と本文：</strong> 背景がわかる「今日の聖書概観」を読んだり聴いたりしてから、<strong>[📖 今日の聖書本文を読む]</strong> を押すと該当の章へ移動します。</p>
+<p><strong>3. 完読スタンプを押す：</strong> 本文を読み終えたら <strong>今日</strong> タブへ戻り、一番下の <strong>[今日の箇所を完読スタンプ]</strong> をタップすると52週表に完了記録がつきます。</p>
+        </div>
+      </article>
+      <article class="ep-card" id="ja-c2">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 2</span>
+          <h2>52週表・年間グラフ・多回読（第2読・第3読）の管理</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/15_v25_plan_japanese.png" alt="52週表・年間グラフ・多回読（第2読・第3読）の管理" loading="lazy" /></figure>
+          <p>• <strong>5+2 リズム（364日）：</strong> 月〜金の平日5日通読＋土曜の復習・補完＋日曜の礼拝と信仰告白。土日に休んでも平日の連続記録（🔥）は途切れません。</p>
+<p>• <strong>第2読・第3読を始める（[⊕ 新しい通読]）：</strong> 第1読の記録を残したまま新しく通読を始めたいときは、52週表右上の <strong>[⊕ 新しい通読]</strong> を押してください。左上の <strong>第N読 ▾</strong> でいつでも過去の記録を切り替えられます。</p>
+<p>• <strong>未完了週フィルター：</strong> <strong>[未完了の週のみ]</strong> をONにし、週カードをタップすると未読の日へすぐ移動できます。</p>
+        </div>
+      </article>
+      <article class="ep-card" id="ja-c3">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 3</span>
+          <h2>聖書本文：6訳本オフライン対照・検索・音声朗読(TTS)</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/16_v25_bible_japanese_kougoyaku.png" alt="聖書本文：6訳本オフライン対照・検索・音声朗読(TTS)" loading="lazy" /></figure>
+          <p>• <strong>6つの訳本を100%オフライン内蔵：</strong> 口語訳聖書（1955）・英語 WEB / KJV・韓国語改訳ハングル・スペイン語 RV1909・ヘブライ語原典(WLC)。複数選んで1画面で並べて比較できます。</p>
+<p>• <strong>連続音声朗読(🔊) &amp; 速度調整：</strong> <strong>🔊</strong> を押すと次の章へ自動で続けて朗読します。上部の速度ボタン（<code>0.8x〜1.4x</code>）とピアノBGM（🎵）もワンタッチで切り替え可能です。</p>
+        </div>
+      </article>
+      <article class="ep-card" id="ja-c4">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 4</span>
+          <h2>4色ハイライト・メモ・引照・御言葉カード・4大信条</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/16b_v25_verse_sheet_japanese.png" alt="4色ハイライト・メモ・引照・御言葉カード・4大信条" loading="lazy" /></figure>
+          <p>• <strong>節をタップして黙想：</strong> 4色ハイライト、メモ保存、御言葉画像カード共有、<strong>31,619件の引照（クロスリファレンス）</strong>へのジャンプが使えます。</p>
+<p>• <strong>古典信仰告白：</strong> 使徒信条・主の祈り・十戒・ニカイア信条を <strong>書斎・設定 &gt; 信仰告白</strong> や主日画面でいつでも開けます。</p>
+        </div>
+      </article>
+      <article class="ep-card" id="ja-c5">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 5</span>
+          <h2>iPhone 10秒インストール方法 &amp; 夜間画面消灯防止朗読</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/18_ios_settings_tts_voice.png" alt="iPhone 10秒インストール方法 &amp; 夜間画面消灯防止朗読" loading="lazy" /></figure>
+          <p><strong>🍎 iPhone ホーム画面に追加（App Store不要）：</strong><br/>1. <strong>Safari</strong> で <code>https://kairos67.github.io/app/</code> を開きます。<br/>2. 下部中央の <strong>共有ボタン(↑)</strong> → <strong>[ホーム画面に追加]</strong> → <strong>[追加]</strong> を押すとアプリとして使えます。</p>
+<p><strong>🔊 iPhone 音声・消音モード・夜間朗読のコツ：</strong><br/>• iPhone側面の<strong>消音スイッチをOFF</strong>にするとSafari音声が出ます。<br/>• <strong>書斎・設定 &gt; 設定</strong>で端末の音声選択、速度スライダー(<code>0.6x〜1.6x</code>)、<strong>🌙 夜間・画面消灯防止で連続朗読 ON</strong>（＋ダークテーマ＋明るさ最小）をご利用ください。</p>
+        </div>
+      </article>
+      <article class="ep-card" id="ja-c6">
+        <div class="ep-head">
+          <span class="ep-badge">ステップ 6</span>
+          <h2>日本語対応PDF出力・JSONバックアップ／復元・リセット</h2>
+        </div>
+        <div class="ep-body">
+          <figure class="guide-fig"><img src="./assets/guide/22_guide_settings_reset_sleep.png" alt="日本語対応PDF出力・JSONバックアップ／復元・リセット" loading="lazy" /></figure>
+          <p>• <strong>黙想ノートPDF出力：</strong> <strong>書斎・設定 &gt; 黙想ノート</strong>から1年間の黙想記録を日本語対応PDFとして保存・印刷できます。</p>
+<p>• <strong>JSONバックアップ／復元：</strong> 機種変更時もJSONファイルで安全に進捗とメモを移行できます。</p>
+<p>• <strong>リセットと「新しい通読」の違い：</strong> <strong>[↺ 進捗リセット]</strong> は現在の回読マークを最初から消去します。第1読の記録を残したい場合は52週表の <strong>[⊕ 新しい通読]</strong> をお使いください。</p>
+        </div>
+      </article>
+    </div>
 
     <footer>
-      <p><a href="#top">▲ 맨 위로 올라가기</a> · <a href="./">홈으로</a> · <a href="./app/">웹앱 바로 실행</a> · <a href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">Google Play 다운로드</a></p>
+      <p><a href="#top" id="lnk-top">▲ 맨 위로 올라가기</a> · <a href="./" id="lnk-fhome">홈으로</a> · <a href="./app/" id="lnk-fapp">웹앱 바로 실행</a> · <a href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">Google Play</a></p>
       <p>© 2026 Kairos J. (Kairosys). All rights reserved.</p>
     </footer>
   </div>
+
+  <script>
+    (function () {
+      var UI = {
+        ko: {
+          title: '나도성경일독 (me2Bible) 1~12편 그림 사용 설명서',
+          home: '← 홈으로',
+          manual: '요약 매뉴얼',
+          changelog: '업데이트 내역',
+          app: '📱 아이폰/웹 바로 열기',
+          top: '▲ 맨 위로 올라가기',
+          fhome: '홈으로',
+          fapp: '웹앱 바로 실행'
+        },
+        en: {
+          title: 'me2Bible Visual User Guide (Android & iPhone/Web)',
+          home: '← Home',
+          manual: 'Quick Guide',
+          changelog: "What's New",
+          app: '📱 Open iPhone / Web App',
+          top: '▲ Back to Top',
+          fhome: 'Home',
+          fapp: 'Open Web App'
+        },
+        es: {
+          title: 'Guía Visual de me2Bible (Android y iPhone/Web)',
+          home: '← Inicio',
+          manual: 'Guía Rápida',
+          changelog: 'Novedades',
+          app: '📱 Abrir App iPhone / Web',
+          top: '▲ Subir',
+          fhome: 'Inicio',
+          fapp: 'Abrir App Web'
+        },
+        ja: {
+          title: 'me2Bible 画像付き使い方ガイド (Android・iPhone/Web)',
+          home: '← ホーム',
+          manual: 'クイックガイド',
+          changelog: '更新履歴',
+          app: '📱 iPhone / Web版を開く',
+          top: '▲ 一番上へ',
+          fhome: 'ホーム',
+          fapp: 'Web版を開く'
+        }
+      };
+
+      function applyGuideLang(lang) {
+        if (!UI[lang]) lang = 'ko';
+        document.documentElement.lang = lang;
+        document.title = UI[lang].title;
+        document.getElementById('lnk-home').textContent = UI[lang].home;
+        document.getElementById('lnk-manual').textContent = UI[lang].manual;
+        document.getElementById('lnk-changelog').textContent = UI[lang].changelog;
+        document.getElementById('lnk-app').textContent = UI[lang].app;
+        document.getElementById('lnk-top').textContent = UI[lang].top;
+        document.getElementById('lnk-fhome').textContent = UI[lang].fhome;
+        document.getElementById('lnk-fapp').textContent = UI[lang].fapp;
+
+        ['ko', 'en', 'es', 'ja'].forEach(function (code) {
+          document.getElementById('guide-' + code).style.display = code === lang ? 'block' : 'none';
+          document.getElementById('pills-' + code).style.display = code === lang ? 'flex' : 'none';
+        });
+
+        document.querySelectorAll('[data-glang]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-glang') === lang);
+        });
+      }
+
+      document.querySelectorAll('[data-glang]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyGuideLang(btn.getAttribute('data-glang'));
+        });
+      });
+
+      // Detect initial language from ?lang= query param or browser language.
+      var params = new URLSearchParams(window.location.search);
+      var q = (params.get('lang') || '').toLowerCase();
+      if (UI[q]) {
+        applyGuideLang(q);
+      } else {
+        var nav = (navigator.language || 'ko').toLowerCase();
+        if (nav.startsWith('ja')) applyGuideLang('ja');
+        else if (nav.startsWith('es')) applyGuideLang('es');
+        else if (nav.startsWith('ko')) applyGuideLang('ko');
+        else applyGuideLang('en');
+      }
+    })();
+  </script>
 </body>
 </html>

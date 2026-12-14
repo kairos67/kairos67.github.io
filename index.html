@@ -303,7 +303,7 @@
           <a class="btn btn-secondary" data-i18n="btnWeb" href="./app/">
             🍎 iPhone / 웹에서 바로 열기
           </a>
-          <a class="btn btn-secondary" href="./guide.html">
+          <a class="btn btn-secondary" id="btn-guide-link" data-i18n="btnGuide" href="./guide.html">
             🖼️ 1~12편 그림 매뉴얼
           </a>
           <a class="btn btn-secondary" data-i18n="btnManual" href="./manual.html">
@@ -404,6 +404,7 @@
           heroSub: '1년 1독을 가장 꾸준히 완주하는 5+2 성경통독 동반자',
           btnPlay: 'Google Play에서 다운로드',
           btnWeb: '🍎 iPhone / 웹에서 바로 열기',
+          btnGuide: '🖼️ 1~12편 그림 매뉴얼',
           btnManual: '📖 사용 매뉴얼',
           btnChangelog: '📋 업데이트 내역',
           btnBlog: '개발자 블로그',
@@ -434,6 +435,7 @@
           heroSub: 'Finish reading the entire Bible in 1 year with a gentle 5+2 rhythm',
           btnPlay: 'Download on Google Play',
           btnWeb: '🍎 Open on iPhone / Web',
+          btnGuide: '🖼️ Visual Guide',
           btnManual: '📖 User Guide',
           btnChangelog: "📋 What's New",
           btnBlog: 'Developer Blog',
@@ -464,6 +466,7 @@
           heroSub: 'Lee toda la Biblia en 1 año con un ritmo suave de 5+2',
           btnPlay: 'Descargar en Google Play',
           btnWeb: '🍎 Abrir en iPhone / Web',
+          btnGuide: '🖼️ Guía Visual',
           btnManual: '📖 Guía de Uso',
           btnChangelog: '📋 Novedades',
           btnBlog: 'Blog del Desarrollador',
@@ -494,6 +497,7 @@
           heroSub: '平日5日＋週末2日の「5+2」リズムで、1年で聖書を楽しく通読',
           btnPlay: 'Google Play でダウンロード',
           btnWeb: '🍎 iPhone / Web で今すぐ開く',
+          btnGuide: '🖼️ 画像付きガイド',
           btnManual: '📖 使い方ガイド',
           btnChangelog: '📋 更新履歴',
           btnBlog: '開発者ブログ',
@@ -574,6 +578,10 @@
         }
         if (shortLink) {
           shortLink.setAttribute('href', `https://youtube.com/shorts/${shortId}`);
+        }
+        const guideLink = document.getElementById('btn-guide-link');
+        if (guideLink) {
+          guideLink.setAttribute('href', `./guide.html?lang=${currentLang}`);
         }
       }
 
