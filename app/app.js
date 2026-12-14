@@ -491,6 +491,7 @@ const state = {
   speaking: false,
   speechToken: 0,
   speechPauseTimer: null,
+  wakeLockSentinel: null,
   notice: null,
   noticeDismissed: false,
   user: loadUserState(),
@@ -521,6 +522,7 @@ function loadUserState() {
     ttsRate: 0.95, // 0.6 ~ 1.6
     ttsVoiceName: '', // optional explicit SpeechSynthesisVoice.name
     ttsAutoNext: true, // auto-advance to next chapter during reader TTS
+    ttsBackgroundPlay: false, // keep screen awake / allow audio continuation when hidden
     ttsBgmEnabled: true,
     theme: 'papyrus',
     bodyFontSize: 17,
@@ -626,6 +628,49 @@ function toggleBgm() {
   render();
 }
 
+async function requestWakeLock() {
+  if (!state.user?.ttsBackgroundPlay) return;
+  try {
+    if ('wakeLock' in navigator && !state.wakeLockSentinel) {
+      state.wakeLockSentinel = await navigator.wakeLock.request('screen');
+      state.wakeLockSentinel.addEventListener('release', () => {
+        state.wakeLockSentinel = null;
+      });
+    }
+  } catch {
+    // Ignore Wake Lock errors on unsupported browsers or low-battery mode.
+  }
+}
+
+function releaseWakeLock() {
+  try {
+    if (state.wakeLockSentinel) {
+      state.wakeLockSentinel.release();
+      state.wakeLockSentinel = null;
+    }
+  } catch {}
+}
+
+function updateMediaSession(title) {
+  try {
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({
+      title: title || '나도성경일독 (me2Bible)',
+      artist: 'me2Bible Audio TTS',
+      album: '52-Week Bible Plan',
+    });
+    navigator.mediaSession.playbackState = 'playing';
+    navigator.mediaSession.setActionHandler('pause', () => {
+      stopSpeech();
+      render();
+    });
+    navigator.mediaSession.setActionHandler('stop', () => {
+      stopSpeech();
+      render();
+    });
+  } catch {}
+}
+
 function stopSpeech() {
   state.speechToken += 1;
   if (state.speechPauseTimer) {
@@ -636,6 +681,10 @@ function stopSpeech() {
     window.speechSynthesis.cancel();
   }
   stopBgm();
+  releaseWakeLock();
+  try {
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
+  } catch {}
   state.speaking = false;
 }
 
@@ -746,6 +795,8 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
   };
   state.speaking = true;
   startBgmIfEnabled();
+  requestWakeLock();
+  updateMediaSession(tr('오늘의 성경 개관', "Today's Overview", 'Panorama de Hoy', '今日の聖書概観'));
   trackEvent('tts_started', { lang, source: 'overview' });
   window.speechSynthesis.speak(utter);
   render();
@@ -778,6 +829,9 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
   const bestVoice = pickBestVoice(lang);
   state.speaking = true;
   startBgmIfEnabled();
+  requestWakeLock();
+  const curBook = state.meta?.books?.find((b) => b.bookNo === state.user.readerBookNo);
+  updateMediaSession(curBook ? `${bookName(curBook)} ${state.user.readerChapter}` : 'me2Bible');
   if (!opts.continueSession) {
     trackEvent('tts_started', { lang, source: 'reader' });
   }
@@ -2169,6 +2223,7 @@ function renderLibrary(container) {
     const curRate = getTtsRate();
     const curRateLabel = `${curRate.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
     const curAutoNext = state.user.ttsAutoNext !== false;
+    const curBgPlay = !!state.user.ttsBackgroundPlay;
     const settingsTtsLang = getLang() === 'ja' ? 'ja-JP' : getLang() === 'es' ? 'es-US' : getLang() === 'en' ? 'en-US' : 'ko-KR';
     const installedVoices = getVoicesForLang(settingsTtsLang);
     const hasMaleVoice = installedVoices.some((v) => isLikelyMaleVoice(v));
@@ -2216,6 +2271,16 @@ function renderLibrary(container) {
           <span style="font-size:0.86rem;font-weight:600">${tr('⏭ 장 끝나면 다음 장 자동 이어 듣기', '⏭ Auto-advance to next chapter', '⏭ Avanzar automáticamente de capítulo', '⏭ 次の章へ自動で続けて朗読')}</span>
           <button class="btn btn-sm ${curAutoNext ? 'btn-primary' : ''}" id="btn-setting-autonext">${curAutoNext ? 'ON' : 'OFF'}</button>
         </div>
+        <div class="row-between" style="margin-top:10px">
+          <span style="font-size:0.86rem;font-weight:600">${tr('🌙 밤샘·화면 꺼짐 방지 계속 듣기', '🌙 Keep screen awake for night listening', '🌙 Mantener pantalla activa de noche', '🌙 夜間・画面消灯防止で連続朗読')}</span>
+          <button class="btn btn-sm ${curBgPlay ? 'btn-primary' : ''}" id="btn-setting-bgplay">${curBgPlay ? 'ON' : 'OFF'}</button>
+        </div>
+        <p class="muted" style="margin:6px 0 0;font-size:0.77rem">${tr(
+          '💡 아이폰 측면 무음 스위치가 켜져 있으면 Safari 음성이 안 나올 수 있습니다. 밤에 들으실 때는 [ON] + [다크 테마] + 화면 밝기 최저로 두시면 화면 잠김 없이 이어서 들을 수 있습니다.',
+          '💡 Keep iPhone silent switch OFF for Safari TTS. Turn this ON with Dark theme & low brightness for uninterrupted night listening.',
+          '💡 Desactiva el modo silencio lateral en iPhone para escuchar TTS en Safari.',
+          '💡 iPhone側面の消音スイッチがONだと音声が出ない場合があります。夜間は[ON]＋[ダーク]＋明るさ最小がおすすめです。',
+        )}</p>
         <div class="row-between" style="margin-top:10px">
           <span style="font-size:0.86rem;font-weight:600">${tr('🎹 낭독 시 잔잔한 피아노 배경음악', '🎹 Calm Piano BGM during TTS', '🎹 Música de piano al escuchar', '🎹 朗読時のピアノBGM')}</span>
           <button class="btn btn-sm ${state.user.ttsBgmEnabled ? 'btn-primary' : ''}" id="btn-setting-bgm">${state.user.ttsBgmEnabled ? 'ON' : 'OFF'}</button>
@@ -2307,6 +2372,21 @@ function renderLibrary(container) {
   document.getElementById('btn-setting-autonext')?.addEventListener('click', () => {
     state.user.ttsAutoNext = state.user.ttsAutoNext === false ? true : false;
     saveUserState();
+    render();
+  });
+
+  document.getElementById('btn-setting-bgplay')?.addEventListener('click', () => {
+    state.user.ttsBackgroundPlay = !state.user.ttsBackgroundPlay;
+    saveUserState();
+    if (state.speaking) {
+      if (state.user.ttsBackgroundPlay) requestWakeLock();
+      else releaseWakeLock();
+    }
+    showToast(
+      state.user.ttsBackgroundPlay
+        ? tr('🌙 밤샘·화면 꺼짐 방지 듣기가 켜졌습니다.', '🌙 Screen-awake night listening enabled.')
+        : tr('백그라운드 자동 정지 모드로 전환되었습니다.', 'Auto-pause on screen hide enabled.'),
+    );
     render();
   });
 
@@ -2457,11 +2537,14 @@ async function bootstrap() {
     });
   }
 
-  // Immediately stop TTS and Piano BGM when the browser tab/app moves to background.
+  // Immediately stop TTS and Piano BGM when the browser tab/app moves to background,
+  // unless the user explicitly enabled background/night listening.
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && state.speaking) {
+    if (document.hidden && state.speaking && !state.user?.ttsBackgroundPlay) {
       stopSpeech();
       render();
+    } else if (!document.hidden && state.speaking && state.user?.ttsBackgroundPlay) {
+      requestWakeLock();
     }
   });
 
