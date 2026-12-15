@@ -17,6 +17,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="나도성경일독" />
+  <script>
+    (function () {
+      try {
+        var saved = JSON.parse(localStorage.getItem('me2bible_pwa_v1') || '{}');
+        var lang = saved && saved.lang && saved.lang !== 'auto'
+          ? saved.lang
+          : ((navigator.language || 'ko').toLowerCase().startsWith('ko') ? 'ko' : 'en');
+        if (lang !== 'ko') {
+          document.title = 'me2Bible';
+          var meta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+          if (meta) meta.setAttribute('content', 'me2Bible');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="apple-touch-icon" href="../assets/app_icon_512x512.png" />
   <link rel="icon" type="image/png" href="../assets/app_icon_512x512.png" />
   <link rel="manifest" href="./manifest.json" />

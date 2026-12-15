@@ -2511,6 +2511,10 @@ function renderLibrary(container) {
 
 function render() {
   const l = getLang();
+  const homeTitle = l === 'ko' ? '나도성경일독' : 'me2Bible';
+  document.title = l === 'ko' ? '나도성경일독 (me2Bible)' : 'me2Bible';
+  const iosMeta = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (iosMeta) iosMeta.setAttribute('content', homeTitle);
   const titles = l === 'ja' ? TAB_TITLES_JA : l === 'es' ? TAB_TITLES_ES : l === 'en' ? TAB_TITLES_EN : TAB_TITLES;
   document.getElementById('app-title').textContent = titles[state.tab];
   const navLabels = l === 'ja' ? NAV_LABELS_JA : l === 'es' ? NAV_LABELS_ES : l === 'en' ? NAV_LABELS_EN : NAV_LABELS_KO;
