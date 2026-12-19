@@ -85,6 +85,27 @@
       padding: 24px 22px;
       margin-bottom: 18px;
     }
+    .lang-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .lang-btn {
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: #fff8ea;
+      color: var(--accent-dark);
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
     .hero h1 {
       margin: 0 0 8px;
       font-size: 1.5rem;
@@ -221,29 +242,35 @@
 <body>
   <div class="wrap">
     <section class="hero">
-      <h1>📅 2027년 52주 성경일독표 (무료 인쇄 · PDF 저장)</h1>
-      <p>매년 창세기·출애굽기를 지나 레위기에서 멈추는 분들을 위해 만든 <strong>5+2 성경통독표 (월~금 통독 + 토요일 보충 + 주일 예배, 총 52주 × 7일 = 364일)</strong>입니다. 아래 버튼을 눌러 종이로 인쇄/PDF 저장하시거나, 무료 앱에서 자동 체크·오디오 성경(TTS)과 함께 완주해 보세요!</p>
+      <div class="lang-bar no-print" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" data-lang="ko">한국어</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+        <button type="button" class="lang-btn" data-lang="es">Español</button>
+        <button type="button" class="lang-btn" data-lang="ja">日本語</button>
+      </div>
+      <h1 id="hero-title">📅 2027년 52주 성경일독표 (무료 인쇄 · PDF 저장)</h1>
+      <p id="hero-desc">매년 창세기·출애굽기를 지나 레위기에서 멈추는 분들을 위해 만든 <strong>5+2 성경통독표 (월~금 통독 + 토요일 보충 + 주일 예배, 총 52주 × 7일 = 364일)</strong>입니다. 아래 버튼을 눌러 종이로 인쇄/PDF 저장하시거나, 무료 앱에서 자동 체크·오디오 성경(TTS)과 함께 완주해 보세요!</p>
       <div class="actions no-print">
-        <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer" onclick="trackPlanClick('play_store')">📥 Android 무료 설치 (Google Play)</a>
-        <a class="btn btn-primary" href="./app/" onclick="trackPlanClick('ios_pwa')">🍎 iPhone / PC 웹앱 바로 시작</a>
-        <button type="button" class="btn" onclick="trackPlanClick('print_pdf'); window.print();">🖨️ 52주 표 인쇄 / PDF 저장</button>
-        <a class="btn" href="./guide.html">🖼️ 1~12편 그림 매뉴얼</a>
-        <a class="btn" href="./">← 홈으로</a>
+        <a id="cta-android" class="btn btn-primary" href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer" onclick="trackPlanClick('play_store')">📥 Android 무료 설치 (Google Play)</a>
+        <a id="cta-web" class="btn btn-primary" href="./app/" onclick="trackPlanClick('ios_pwa')">🍎 iPhone / PC 웹앱 바로 시작</a>
+        <button id="cta-print" type="button" class="btn" onclick="trackPlanClick('print_pdf'); window.print();">🖨️ 52주 표 인쇄 / PDF 저장</button>
+        <a id="cta-guide" class="btn" href="./guide.html">🖼️ 1~12편 그림 매뉴얼</a>
+        <a id="cta-home" class="btn" href="./">← 홈으로</a>
       </div>
     </section>
 
     <section class="rhythm-grid">
       <div class="rhythm-card">
-        <strong>월 ~ 금 (5일 집중 통독)</strong>
-        하루 약 15~20분씩 배정된 성경 본문을 읽고, 앱에서는 [오늘의 성경 개관]으로 배경을 먼저 잡아 쉽게 이해합니다.
+        <strong id="rhythm-1-title">월 ~ 금 (5일 집중 통독)</strong>
+        <span id="rhythm-1-desc">하루 약 15~20분씩 배정된 성경 본문을 읽고, 앱에서는 [오늘의 성경 개관]으로 배경을 먼저 잡아 쉽게 이해합니다.</span>
       </div>
       <div class="rhythm-card">
-        <strong>토요일 (보충 &amp; 쉼의 날)</strong>
-        주중에 바빠서 놓친 분량을 부담 없이 만회하는 여유일입니다.
+        <strong id="rhythm-2-title">토요일 (보충 &amp; 쉼의 날)</strong>
+        <span id="rhythm-2-desc">주중에 바빠서 놓친 분량을 부담 없이 만회하는 여유일입니다.</span>
       </div>
       <div class="rhythm-card">
-        <strong>주일 (예배 &amp; 신앙고백 묵상)</strong>
-        공동체 예배와 함께 사도신경·주기도문·십계명·니케아 신조를 묵상하며 평일 연속 통독 기록(🔥)이 보호됩니다.
+        <strong id="rhythm-3-title">주일 (예배 &amp; 신앙고백 묵상)</strong>
+        <span id="rhythm-3-desc">공동체 예배와 함께 사도신경·주기도문·십계명·니케아 신조를 묵상하며 평일 연속 통독 기록(🔥)이 보호됩니다.</span>
       </div>
     </section>
 
@@ -251,15 +278,15 @@
       <table class="plan-table">
         <thead>
           <tr>
-            <th>주차</th>
-            <th>월요일</th>
-            <th>화요일</th>
-            <th>수요일</th>
-            <th>목요일</th>
-            <th>금요일</th>
+            <th id="th-week">주차</th>
+            <th id="th-mon">월요일</th>
+            <th id="th-tue">화요일</th>
+            <th id="th-wed">수요일</th>
+            <th id="th-thu">목요일</th>
+            <th id="th-fri">금요일</th>
           </tr>
         </thead>
-        <tbody>
+        <tbody id="plan-tbody">
           <tr>
             <th scope="row" class="wk-col">1주차</th>
             <td><span class="chk">☐</span> 창 1~5장 : 세상과 인간 그리고 죄악의 기원(창 1∼5장)</td><td><span class="chk">☐</span> 창 6~11장 : 계속된 타락과 심판(창 6-11장)</td><td><span class="chk">☐</span> 창12~18장 : 인류를 구속하기 위한 민족의 시작과 선택(창 12-18장)</td><td><span class="chk">☐</span> 창19~24장 : 롯의 인간적 선택과 심판 그리고 아브라함의 신앙의 완성 (창19-24장)</td><td><span class="chk">☐</span> 창25~28장 : 이삭과 야곱(창 25-28장)</td>
@@ -462,7 +489,7 @@
           </tr>
           <tr>
             <th scope="row" class="wk-col">51주차</th>
-            <td><span class="chk">☐</span> 딤전 1-6장 : 에베소 교회의 젊은 목회자에게 보내는 편지(1)</td><td><span class="chk">☐</span> 딛 1-3장: 그레데의 목회자에게 보낸 편지</td><td><span class="chk">☐</span> 딤후 1-4장 에베소 교회의 젊을 목회자에게 보내는 편지(2)</td><td><span class="chk">☐</span> 요일 1-5 : 이단에 대한 경계와 사랑의 교훈</td><td><span class="chk">☐</span> 요한이서 요한삼서 유다서</td>
+            <td><span class="chk">☐</span> 딤전 1-6장 : 에베소 교회의 젊은 목회자에게 보내는 편지(1)</td><td><span class="chk">☐</span> 딛 1-3장: 그레데의 목회자에게 보낸 편지</td><td><span class="chk">☐</span> 딤후 1-4장 에베소 교회의 젊은 목회자에게 보내는 편지(2)</td><td><span class="chk">☐</span> 요일 1-5 : 이단에 대한 경계와 사랑의 교훈</td><td><span class="chk">☐</span> 요한이서 요한삼서 유다서</td>
           </tr>
           <tr>
             <th scope="row" class="wk-col">52주차</th>
@@ -473,21 +500,21 @@
     </section>
 
     <section class="faq-box">
-      <h2>자주 묻는 질문 (FAQ)</h2>
-      <h3>Q. 2027년 성경일독은 하루에 몇 장씩 읽어야 하나요?</h3>
-      <p>5+2 리듬(52주) 기준으로 월~금 하루 평균 4~5장(약 15~20분)씩 읽으면 1년 만에 신구약 66권 전체를 완독할 수 있습니다.</p>
-      <h3>Q. 종이 체크표 대신 휴대폰에서 자동 체크하고 귀로 들을 수 있나요?</h3>
-      <p>네! <strong>나도성경일독 (me2Bible)</strong>은 전면 광고 없이 무료로 쓸 수 있으며, 6개 역본 오프라인 대조·오디오 성경(TTS)·피아노 BGM·52주 연간 잔디·1년 묵상록 PDF 출판을 모두 지원합니다.</p>
-      <h3>Q. 교회 구역·목장·청년부 단체 성경일독에 사용해도 되나요?</h3>
-      <p>네, 누구나 자유롭게 인쇄·공유하고 단체 성경일독 도구로 사용하실 수 있습니다.</p>
+      <h2 id="faq-heading">자주 묻는 질문 (FAQ)</h2>
+      <h3 id="faq-q1">Q. 2027년 성경일독은 하루에 몇 장씩 읽어야 하나요?</h3>
+      <p id="faq-a1">5+2 리듬(52주) 기준으로 월~금 하루 평균 4~5장(약 15~20분)씩 읽으면 1년 만에 신구약 66권 전체를 완독할 수 있습니다.</p>
+      <h3 id="faq-q2">Q. 종이 체크표 대신 휴대폰에서 자동 체크하고 귀로 들을 수 있나요?</h3>
+      <p id="faq-a2">네! <strong>나도성경일독 (me2Bible)</strong>은 전면 광고 없이 무료로 쓸 수 있으며, 6개 역본 오프라인 대조·오디오 성경(TTS)·피아노 BGM·52주 연간 잔디·1년 묵상록 PDF 출판을 모두 지원합니다.</p>
+      <h3 id="faq-q3">Q. 교회 구역·목장·청년부 단체 성경일독에 사용해도 되나요?</h3>
+      <p id="faq-a3">네, 누구나 자유롭게 인쇄·공유하고 단체 성경일독 도구로 사용하실 수 있습니다.</p>
     </section>
 
     <footer class="no-print">
       <p>
-        <a href="./app/">📱 무료 웹앱 바로 열기</a> ·
-        <a href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">Google Play 다운로드</a> ·
-        <a href="./guide.html">그림 사용 설명서</a> ·
-        <a href="./">홈으로</a>
+        <a id="ft-app" href="./app/">📱 무료 웹앱 바로 열기</a> ·
+        <a id="ft-play" href="https://play.google.com/store/apps/details?id=com.kairosys.me2bible" target="_blank" rel="noopener noreferrer">Google Play 다운로드</a> ·
+        <a id="ft-guide" href="./guide.html">그림 사용 설명서</a> ·
+        <a id="ft-home" href="./">홈으로</a>
       </p>
       <p>© 2026 Kairos J. (Kairosys). All rights reserved.</p>
     </footer>
@@ -500,6 +527,322 @@
         }
       } catch (e) {}
     }
+
+    (function () {
+      var SUPPORTED = ['ko', 'en', 'es', 'ja'];
+      var I18N = {
+        ko: {
+          pageTitle: '2027년 52주 성경일독표 무료 다운로드·인쇄 (5+2 성경통독표) | 나도성경일독',
+          heroTitle: '📅 2027년 52주 성경일독표 (무료 인쇄 · PDF 저장)',
+          heroDesc: '매년 창세기·출애굽기를 지나 레위기에서 멈추는 분들을 위해 만든 <strong>5+2 성경통독표 (월~금 통독 + 토요일 보충 + 주일 예배, 총 52주 × 7일 = 364일)</strong>입니다. 아래 버튼을 눌러 종이로 인쇄/PDF 저장하시거나, 무료 앱에서 자동 체크·오디오 성경(TTS)과 함께 완주해 보세요!',
+          ctaAndroid: '📥 Android 무료 설치 (Google Play)',
+          ctaWeb: '🍎 iPhone / PC 웹앱 바로 시작',
+          ctaPrint: '🖨️ 52주 표 인쇄 / PDF 저장',
+          ctaGuide: '🖼️ 1~12편 그림 매뉴얼',
+          ctaHome: '← 홈으로',
+          rhythm1Title: '월 ~ 금 (5일 집중 통독)',
+          rhythm1Desc: '하루 약 15~20분씩 배정된 성경 본문을 읽고, 앱에서는 [오늘의 성경 개관]으로 배경을 먼저 잡아 쉽게 이해합니다.',
+          rhythm2Title: '토요일 (보충 & 쉼의 날)',
+          rhythm2Desc: '주중에 바빠서 놓친 분량을 부담 없이 만회하는 여유일입니다.',
+          rhythm3Title: '주일 (예배 & 신앙고백 묵상)',
+          rhythm3Desc: '공동체 예배와 함께 사도신경·주기도문·십계명·니케아 신조를 묵상하며 평일 연속 통독 기록(🔥)이 보호됩니다.',
+          thWeek: '주차',
+          thDays: ['월요일', '화요일', '수요일', '목요일', '금요일'],
+          weekLabel: function (w) { return w + '주차'; },
+          faqHeading: '자주 묻는 질문 (FAQ)',
+          faqQ1: 'Q. 2027년 성경일독은 하루에 몇 장씩 읽어야 하나요?',
+          faqA1: '5+2 리듬(52주) 기준으로 월~금 하루 평균 4~5장(약 15~20분)씩 읽으면 1년 만에 신구약 66권 전체를 완독할 수 있습니다.',
+          faqQ2: 'Q. 종이 체크표 대신 휴대폰에서 자동 체크하고 귀로 들을 수 있나요?',
+          faqA2: '네! <strong>나도성경일독 (me2Bible)</strong>은 전면 광고 없이 무료로 쓸 수 있으며, 6개 역본 오프라인 대조·오디오 성경(TTS)·피아노 BGM·52주 연간 잔디·1년 묵상록 PDF 출판을 모두 지원합니다.',
+          faqQ3: 'Q. 교회 구역·목장·청년부 단체 성경일독에 사용해도 되나요?',
+          faqA3: '네, 누구나 자유롭게 인쇄·공유하고 단체 성경일독 도구로 사용하실 수 있습니다.',
+          ftApp: '📱 무료 웹앱 바로 열기',
+          ftPlay: 'Google Play 다운로드',
+          ftGuide: '그림 사용 설명서',
+          ftHome: '홈으로',
+          loading: '통독표를 불러오는 중…',
+          loadError: '통독표 데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.'
+        },
+        en: {
+          pageTitle: '2027 52-Week Bible Reading Plan (Free Printable & PDF) | me2Bible',
+          heroTitle: '📅 2027 52-Week Bible Reading Plan (Free Print · PDF)',
+          heroDesc: 'Designed for readers who stall in Leviticus every year, this <strong>5+2 Bible reading plan (Mon–Fri reading + Saturday catch-up + Sunday worship, 52 weeks × 7 days = 364 days)</strong> helps you finish the whole Bible with peace. Print or save as PDF below, or track automatically with free audio TTS in me2Bible!',
+          ctaAndroid: '📥 Free on Android (Google Play)',
+          ctaWeb: '🍎 Open iPhone / PC Web App',
+          ctaPrint: '🖨️ Print / Save 52-Week PDF',
+          ctaGuide: '🖼️ Visual User Guide',
+          ctaHome: '← Home',
+          rhythm1Title: 'Mon – Fri (5 Days Guided Reading)',
+          rhythm1Desc: 'Read about 15–20 minutes a day. In the app, start with the daily overview to grasp historical context before diving in.',
+          rhythm2Title: 'Saturday (Catch-Up & Rest)',
+          rhythm2Desc: 'A built-in buffer day to gently catch up on any missed chapters without guilt.',
+          rhythm3Title: 'Sunday (Worship & Confessions)',
+          rhythm3Desc: 'Focus on corporate worship and meditate on the Apostles’ Creed, Lord’s Prayer, Ten Commandments, and Nicene Creed while your streak (🔥) stays protected.',
+          thWeek: 'Week',
+          thDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
+          weekLabel: function (w) { return 'Week ' + w; },
+          faqHeading: 'Frequently Asked Questions (FAQ)',
+          faqQ1: 'Q. How many chapters per day does the 2027 reading plan require?',
+          faqA1: 'With the 5+2 rhythm (52 weeks), reading about 4–5 chapters (15–20 minutes) Monday through Friday takes you through all 66 books in one year.',
+          faqQ2: 'Q. Can I track progress automatically and listen by audio instead of paper?',
+          faqA2: 'Yes! <strong>me2Bible</strong> is free with no interstitial ads and offers 6 offline Bible versions, TTS audio reading, ambient piano BGM, a 52-week heatmap, and PDF journal export.',
+          faqQ3: 'Q. Can churches, small groups, or families print and share this plan?',
+          faqA3: 'Yes, anyone may freely print, share, and use this plan for church or group Bible reading.',
+          ftApp: '📱 Open Free Web App',
+          ftPlay: 'Download on Google Play',
+          ftGuide: 'Visual User Guide',
+          ftHome: 'Home',
+          loading: 'Loading 52-week reading plan…',
+          loadError: 'Could not load the reading plan data. Please try again later.'
+        },
+        es: {
+          pageTitle: 'Plan de Lectura Bíblica de 52 Semanas 2027 (Gratis para Imprimir / PDF) | me2Bible',
+          heroTitle: '📅 Plan de Lectura Bíblica de 52 Semanas 2027 (Imprimir · PDF)',
+          heroDesc: 'Pensado para quienes se detienen en Levítico cada año, este <strong>plan bíblico 5+2 (lun–vie lectura + sábado de recuperación + domingo de adoración, 52 semanas × 7 días = 364 días)</strong> te ayuda a completar toda la Biblia sin estrés. ¡Imprímelo o guárdalo en PDF, o úsalo con audio TTS gratis en me2Bible!',
+          ctaAndroid: '📥 Gratis en Android (Google Play)',
+          ctaWeb: '🍎 Abrir Web App (iPhone / PC)',
+          ctaPrint: '🖨️ Imprimir / Guardar PDF',
+          ctaGuide: '🖼️ Guía Visual',
+          ctaHome: '← Inicio',
+          rhythm1Title: 'Lun – Vie (5 días de lectura)',
+          rhythm1Desc: 'Lee unos 15–20 minutos al día. En la app, comienza con el resumen diario para comprender el contexto.',
+          rhythm2Title: 'Sábado (Recuperación y descanso)',
+          rhythm2Desc: 'Un día de margen para ponerte al día con calma si faltaste algún capítulo.',
+          rhythm3Title: 'Domingo (Adoración y credos)',
+          rhythm3Desc: 'Dedica el día al culto y medita en el Credo Apostólico, el Padrenuestro, los Diez Mandamientos y el Credo Niceno (racha 🔥 protegida).',
+          thWeek: 'Semana',
+          thDays: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'],
+          weekLabel: function (w) { return 'Semana ' + w; },
+          faqHeading: 'Preguntas Frecuentes (FAQ)',
+          faqQ1: 'Q. ¿Cuántos capítulos al día se leen en el plan 2027?',
+          faqA1: 'Con el ritmo 5+2 (52 semanas), leyendo unos 4–5 capítulos (15–20 min) de lunes a viernes completas los 66 libros en un año.',
+          faqQ2: 'Q. ¿Puedo llevar el control automático y escuchar la Biblia en audio?',
+          faqA2: '¡Sí! <strong>me2Bible</strong> es gratis y sin anuncios invasivos, con 6 versiones offline, audio TTS, piano de fondo, mapa anual de 52 semanas y exportación de diario en PDF.',
+          faqQ3: 'Q. ¿Se puede usar en iglesias, grupos pequeños o familias?',
+          faqA3: 'Sí, puedes imprimir, compartir y usar este plan libremente en tu iglesia o grupo.',
+          ftApp: '📱 Abrir Web App Gratis',
+          ftPlay: 'Descargar en Google Play',
+          ftGuide: 'Guía Visual',
+          ftHome: 'Inicio',
+          loading: 'Cargando plan de 52 semanas…',
+          loadError: 'No se pudo cargar el plan de lectura. Inténtalo de nuevo más tarde.'
+        },
+        ja: {
+          pageTitle: '2027年 52週間 聖書通読表 無料ダウンロード・印刷（PDF）｜me2Bible',
+          heroTitle: '📅 2027年 52週間 聖書通読表（無料印刷・PDF保存）',
+          heroDesc: '毎年レビ記で止まってしまう方のために作った<strong>5+2聖書通読表（月〜金 通読＋土曜 予備日＋主日 礼拝、計52週 × 7日 = 364日）</strong>です。紙に印刷・PDF保存するか、無料アプリの自動チェック・音声朗読（TTS）と一緒に完読してみませんか？',
+          ctaAndroid: '📥 Android 無料入手 (Google Play)',
+          ctaWeb: '🍎 iPhone / PC ウェブアプリを開く',
+          ctaPrint: '🖨️ 52週表を印刷 / PDF保存',
+          ctaGuide: '🖼️ 図解ガイド',
+          ctaHome: '← ホームへ',
+          rhythm1Title: '月〜金（5日間の集中通読）',
+          rhythm1Desc: '1日約15〜20分ずつ読み進めます。アプリでは「今日の概観」で背景をつかんでから本文に入れます。',
+          rhythm2Title: '土曜日（予備日・休息の日）',
+          rhythm2Desc: '平日に忙しくて読めなかった分を、負担なく取り戻せる余裕の日です。',
+          rhythm3Title: '主日（礼拝・信仰告白の黙想）',
+          rhythm3Desc: '礼拝とともに使徒信条・主の祈り・十戒・ニカイア信条を黙想でき、連続記録（🔥）も保護されます。',
+          thWeek: '週',
+          thDays: ['月', '火', '水', '木', '金'],
+          weekLabel: function (w) { return '第' + w + '週'; },
+          faqHeading: 'よくある質問（FAQ）',
+          faqQ1: 'Q. 2027年の聖書通読は1日に何章ほど読みますか？',
+          faqA1: '5+2リズム（52週間）では、月〜金に1日平均4〜5章（約15〜20分）読むことで、1年間で新旧約66巻すべてを完読できます。',
+          faqQ2: 'Q. 紙のチェック表の代わりにスマホで自動チェック・音声朗読できますか？',
+          faqA2: 'はい！<strong>me2Bible</strong>は全画面広告なしの無料で、6訳オフライン比較・音声朗読（TTS）・ピアノBGM・52週ヒートマップ・黙想ノートPDF出力に対応しています。',
+          faqQ3: 'Q. 教会・スモールグループ・家庭の団体通読に使ってもよいですか？',
+          faqA3: 'はい、どなたでも自由に印刷・共有し、教会やグループの通読表としてお使いいただけます。',
+          ftApp: '📱 無料ウェブアプリを開く',
+          ftPlay: 'Google Play で入手',
+          ftGuide: '図解ガイド',
+          ftHome: 'ホームへ',
+          loading: '通読表を読み込み中…',
+          loadError: '通読表データを読み込めませんでした。しばらくしてからもう一度お試しください。'
+        }
+      };
+
+      var tbody = document.getElementById('plan-tbody');
+      var initialKoTbodyHtml = tbody ? tbody.innerHTML : '';
+      var planDataPromise = null;
+      var currentLang = 'ko';
+
+      function escapeHtml(text) {
+        return String(text || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function fetchPlanData() {
+        if (!planDataPromise) {
+          planDataPromise = fetch('./app/data/plan.json')
+            .then(function (res) {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            });
+        }
+        return planDataPromise;
+      }
+
+      function setText(id, text) {
+        var el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function setHtml(id, html) {
+        var el = document.getElementById(id);
+        if (el) el.innerHTML = html;
+      }
+
+      function renderTableRows(lang, data) {
+        if (!tbody) return;
+        var dict = I18N[lang];
+        var field = lang === 'en' ? 'titleEn' : lang === 'es' ? 'titleEs' : 'titleJa';
+        var byWeek = {};
+        for (var i = 0; i < data.length; i++) {
+          var item = data[i];
+          var wd = parseInt(item.weekdayNo, 10);
+          if (wd < 1 || wd > 5) continue;
+          var wk = parseInt(item.weekNo, 10);
+          if (!byWeek[wk]) byWeek[wk] = {};
+          byWeek[wk][wd] = item[field] || item.title || '';
+        }
+        var rowsHtml = [];
+        for (var w = 1; w <= 52; w++) {
+          var row = byWeek[w] || {};
+          var cells = [];
+          for (var d = 1; d <= 5; d++) {
+            cells.push('<td><span class="chk">☐</span> ' + escapeHtml(row[d] || '') + '</td>');
+          }
+          rowsHtml.push(
+            '<tr><th scope="row" class="wk-col">' + escapeHtml(dict.weekLabel(w)) + '</th>' +
+            cells.join('') + '</tr>'
+          );
+        }
+        tbody.innerHTML = rowsHtml.join('');
+      }
+
+      function applyLanguage(lang, isManual) {
+        if (SUPPORTED.indexOf(lang) === -1) lang = 'ko';
+        currentLang = lang;
+        var dict = I18N[lang];
+
+        document.documentElement.lang = lang;
+        document.title = dict.pageTitle;
+
+        var buttons = document.querySelectorAll('.lang-btn[data-lang]');
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          var active = btn.getAttribute('data-lang') === lang;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+
+        setText('hero-title', dict.heroTitle);
+        setHtml('hero-desc', dict.heroDesc);
+        setText('cta-android', dict.ctaAndroid);
+        setText('cta-web', dict.ctaWeb);
+        setText('cta-print', dict.ctaPrint);
+        setText('cta-guide', dict.ctaGuide);
+        setText('cta-home', dict.ctaHome);
+
+        setText('rhythm-1-title', dict.rhythm1Title);
+        setText('rhythm-1-desc', dict.rhythm1Desc);
+        setText('rhythm-2-title', dict.rhythm2Title);
+        setText('rhythm-2-desc', dict.rhythm2Desc);
+        setText('rhythm-3-title', dict.rhythm3Title);
+        setText('rhythm-3-desc', dict.rhythm3Desc);
+
+        setText('th-week', dict.thWeek);
+        setText('th-mon', dict.thDays[0]);
+        setText('th-tue', dict.thDays[1]);
+        setText('th-wed', dict.thDays[2]);
+        setText('th-thu', dict.thDays[3]);
+        setText('th-fri', dict.thDays[4]);
+
+        setText('faq-heading', dict.faqHeading);
+        setText('faq-q1', dict.faqQ1);
+        setHtml('faq-a1', dict.faqA1);
+        setText('faq-q2', dict.faqQ2);
+        setHtml('faq-a2', dict.faqA2);
+        setText('faq-q3', dict.faqQ3);
+        setText('faq-a3', dict.faqA3);
+
+        setText('ft-app', dict.ftApp);
+        setText('ft-play', dict.ftPlay);
+        setText('ft-guide', dict.ftGuide);
+        setText('ft-home', dict.ftHome);
+
+        var guideHref = lang === 'ko' ? './guide.html' : './guide.html?lang=' + lang;
+        var ctaGuideEl = document.getElementById('cta-guide');
+        var ftGuideEl = document.getElementById('ft-guide');
+        if (ctaGuideEl) ctaGuideEl.setAttribute('href', guideHref);
+        if (ftGuideEl) ftGuideEl.setAttribute('href', guideHref);
+
+        if (isManual) {
+          try {
+            var url = new URL(window.location.href);
+            if (lang === 'ko') {
+              url.searchParams.delete('lang');
+            } else {
+              url.searchParams.set('lang', lang);
+            }
+            window.history.replaceState({}, '', url.toString());
+          } catch (e) {}
+          try {
+            if (typeof window.gtag === 'function') {
+              window.gtag('event', 'plan_2027_lang', { lang: lang });
+            }
+          } catch (e) {}
+        }
+
+        if (lang === 'ko') {
+          if (tbody) tbody.innerHTML = initialKoTbodyHtml;
+          return;
+        }
+
+        if (tbody) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;">' +
+            escapeHtml(dict.loading) + '</td></tr>';
+        }
+        fetchPlanData()
+          .then(function (data) {
+            if (currentLang === lang) renderTableRows(lang, data);
+          })
+          .catch(function () {
+            if (currentLang === lang && tbody) {
+              tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:24px;color:#b91c1c;">' +
+                escapeHtml(dict.loadError) + '</td></tr>';
+            }
+          });
+      }
+
+      var langButtons = document.querySelectorAll('.lang-btn[data-lang]');
+      for (var i = 0; i < langButtons.length; i++) {
+        langButtons[i].addEventListener('click', function () {
+          applyLanguage(this.getAttribute('data-lang'), true);
+        });
+      }
+
+      var initialLang = 'ko';
+      try {
+        var params = new URLSearchParams(window.location.search);
+        var queryLang = (params.get('lang') || '').toLowerCase();
+        if (SUPPORTED.indexOf(queryLang) !== -1) {
+          initialLang = queryLang;
+        } else {
+          var navLang = (navigator.language || '').toLowerCase();
+          if (navLang.indexOf('ja') === 0) initialLang = 'ja';
+          else if (navLang.indexOf('es') === 0) initialLang = 'es';
+          else if (navLang.indexOf('en') === 0) initialLang = 'en';
+        }
+      } catch (e) {}
+
+      if (initialLang !== 'ko') {
+        applyLanguage(initialLang, false);
+      }
+    })();
   </script>
 </body>
 </html>
