@@ -489,6 +489,7 @@ const state = {
   onlyIncomplete: false,
   showHeatmap: true,
   speaking: false,
+  ttsLabel: '',
   speechToken: 0,
   speechPauseTimer: null,
   wakeLockSentinel: null,
@@ -532,6 +533,8 @@ function loadUserState() {
     startDate: null,
     readerBookNo: 1,
     readerChapter: 1,
+    readerScrollY: 0,
+    readerScrollKey: '',
     activeVersions: initVersions,
     hasCustomVersions: false,
     progress: {}, // key: `${roundNo}:${daySeq}` -> { done, ans1..4, memo }
@@ -671,6 +674,67 @@ function updateMediaSession(title) {
   } catch {}
 }
 
+function resetReaderScroll(bookNo, chapter) {
+  state.user.readerScrollY = 0;
+  state.user.readerScrollKey = `${bookNo}:${chapter}`;
+}
+
+function formatTtsRateLabel(rate) {
+  return `${rate.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
+}
+
+function cycleTtsRate() {
+  const steps = [0.8, 0.95, 1.1, 1.25, 1.4];
+  const cur = getTtsRate();
+  const next = steps.find((s) => s > cur + 0.02) || steps[0];
+  state.user.ttsRate = next;
+  saveUserState();
+  const lbl = formatTtsRateLabel(next);
+  const btn = document.getElementById('btn-tts-rate');
+  if (btn) btn.textContent = lbl;
+  const miniRate = document.getElementById('mini-tts-rate');
+  if (miniRate) miniRate.textContent = lbl;
+  showToast(tr(`낭독 속도: ${lbl}`, `TTS Speed: ${lbl}`, `Velocidad: ${lbl}`, `朗読速度: ${lbl}`));
+}
+
+function updateMiniTtsBar() {
+  const bar = document.getElementById('mini-tts-bar');
+  if (bar) {
+    bar.classList.toggle('hidden', !state.speaking);
+    if (state.speaking) {
+      const lbl = document.getElementById('mini-tts-label');
+      if (lbl) {
+        const prefix = state.ttsLabel ? `${state.ttsLabel} ` : '';
+        lbl.textContent = `🔊 ${prefix}${tr('낭독 중', 'Reading', 'Leyendo', '朗読中')}`;
+      }
+      const rateBtn = document.getElementById('mini-tts-rate');
+      if (rateBtn) rateBtn.textContent = formatTtsRateLabel(getTtsRate());
+      const bgmBtn = document.getElementById('mini-tts-bgm');
+      if (bgmBtn) bgmBtn.textContent = state.user?.ttsBgmEnabled ? '🎵' : '🔇';
+      const stopBtn = document.getElementById('mini-tts-stop');
+      if (stopBtn) stopBtn.textContent = tr('⏹ 멈춤', '⏹ Stop', '⏹ Parar', '⏹ 停止');
+    }
+  }
+  const chBtn = document.getElementById('btn-tts-ch');
+  if (chBtn) chBtn.textContent = state.speaking ? '⏹' : '🔊';
+  const ovBtn = document.getElementById('btn-tts-overview');
+  if (ovBtn) {
+    ovBtn.textContent = state.speaking
+      ? tr('⏹ 중지', '⏹ Stop', '⏹ Parar', '⏹ 停止')
+      : tr('🔊 듣기', '🔊 Listen', '🔊 Escuchar', '🔊 聴く');
+  }
+}
+
+function isReaderInsideDayRange(day) {
+  if (!day || day.isBufferDay || !day.startVerseCode) return false;
+  const start = parseVerseCode(day.startVerseCode);
+  const end = computeTodayEndChapter(day.daySeq) || { bookNo: start.bookNo, chapter: start.chapter };
+  const curPos = Number(state.user.readerBookNo) * 1000 + Number(state.user.readerChapter);
+  const startPos = Number(start.bookNo) * 1000 + Number(start.chapter);
+  const endPos = Number(end.bookNo) * 1000 + Number(end.chapter);
+  return curPos >= startPos && curPos <= endPos;
+}
+
 function stopSpeech() {
   state.speechToken += 1;
   if (state.speechPauseTimer) {
@@ -686,6 +750,8 @@ function stopSpeech() {
     if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'none';
   } catch {}
   state.speaking = false;
+  state.ttsLabel = '';
+  updateMiniTtsBar();
 }
 
 // Return installed SpeechSynthesis voices matching a language prefix (e.g. 'ko').
@@ -794,12 +860,13 @@ function speakText(text, lang = 'ko-KR', onFinished = null) {
     render();
   };
   state.speaking = true;
+  state.ttsLabel = tr('개관', 'Overview', 'Panorama', '概観');
   startBgmIfEnabled();
   requestWakeLock();
   updateMediaSession(tr('오늘의 성경 개관', "Today's Overview", 'Panorama de Hoy', '今日の聖書概観'));
   trackEvent('tts_started', { lang, source: 'overview' });
   window.speechSynthesis.speak(utter);
-  render();
+  updateMiniTtsBar();
 }
 
 // Speak verses one by one with a 600ms breathing pause between verses.
@@ -815,6 +882,7 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
     .filter((item) => String(item.text || '').trim().length > 0);
   if (items.length === 0) return;
 
+  let index = 0;
   if (opts.continueSession) {
     state.speechToken += 1;
     if (state.speechPauseTimer) {
@@ -823,7 +891,17 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
     }
   } else {
     stopSpeech();
-    scrollToTop();
+    // Start reading from the first verse currently visible in the viewport.
+    const cards = document.querySelectorAll('#verses-box .verse-card[data-vno]');
+    for (let i = 0; i < cards.length; i++) {
+      const rect = cards[i].getBoundingClientRect();
+      if (rect.bottom > 120) {
+        const vNo = Number(cards[i].dataset.vno);
+        const foundIdx = items.findIndex((it) => it.verseNo === vNo);
+        if (foundIdx >= 0) index = foundIdx;
+        break;
+      }
+    }
   }
   const token = state.speechToken;
   const bestVoice = pickBestVoice(lang);
@@ -831,13 +909,14 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
   startBgmIfEnabled();
   requestWakeLock();
   const curBook = state.meta?.books?.find((b) => b.bookNo === state.user.readerBookNo);
-  updateMediaSession(curBook ? `${bookName(curBook)} ${state.user.readerChapter}` : 'me2Bible');
+  const labelText = curBook ? `${bookName(curBook)} ${state.user.readerChapter}` : 'me2Bible';
+  state.ttsLabel = labelText;
+  updateMediaSession(labelText);
   if (!opts.continueSession) {
     trackEvent('tts_started', { lang, source: 'reader' });
   }
-  if (!opts.skipRender) render();
+  updateMiniTtsBar();
 
-  let index = 0;
   const speakNext = () => {
     if (token !== state.speechToken) return;
     if (index >= items.length) {
@@ -847,7 +926,9 @@ function speakVersesSequentially(verseItems, lang = 'ko-KR', onFinished = null, 
       }
       stopBgm();
       state.speaking = false;
-      render();
+      state.ttsLabel = '';
+      if (state.tab === 2) updateMiniTtsBar();
+      else render();
       return;
     }
 
@@ -1342,6 +1423,7 @@ async function showHeartMoodSheet(catIdx, pageOffset = 0) {
       if (!item) return;
       state.user.readerBookNo = item.p.bookNo;
       state.user.readerChapter = item.p.chapter;
+      resetReaderScroll(item.p.bookNo, item.p.chapter);
       saveUserState();
       state.tab = 2;
       closeModal();
@@ -1453,10 +1535,34 @@ function renderToday(container) {
       </div>`
       : '';
 
-  const readingAction =
-    !day.isBufferDay && day.startVerseCode > 0
-      ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:12px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage", '📖 Leer Pasaje de Hoy', '📖 今日の聖書本文を読む')}</button>`
-      : '';
+  const savedBook = state.meta?.books?.find((b) => b.bookNo === state.user.readerBookNo);
+  const startParsed = !day.isBufferDay && day.startVerseCode > 0 ? parseVerseCode(day.startVerseCode) : null;
+  const hasSavedElsewhere =
+    savedBook &&
+    (!startParsed ||
+      Number(state.user.readerBookNo) !== Number(startParsed.bookNo) ||
+      Number(state.user.readerChapter) !== Number(startParsed.chapter));
+  const savedChSuffix = getLang() === 'ko' ? `${state.user.readerChapter}장` : getLang() === 'ja' ? `${state.user.readerChapter}章` : `${state.user.readerChapter}`;
+  const resumeLabel = savedBook
+    ? tr(
+        `📖 읽던 곳 이어읽기 (${bookName(savedBook)} ${savedChSuffix})`,
+        `📖 Resume (${bookName(savedBook)} ${savedChSuffix})`,
+        `📖 Continuar (${bookName(savedBook)} ${savedChSuffix})`,
+        `📖 続きを読む（${bookName(savedBook)} ${savedChSuffix}）`,
+      )
+    : '';
+  const readingAction = `
+    ${
+      !day.isBufferDay && day.startVerseCode > 0
+        ? `<button class="btn btn-full" id="btn-open-reading" style="margin-bottom:${hasSavedElsewhere ? '8' : '12'}px">${tr('📖 오늘의 성경 본문 읽기', "📖 Read Today's Passage", '📖 Leer Pasaje de Hoy', '📖 今日の聖書本文を読む')}</button>`
+        : ''
+    }
+    ${
+      hasSavedElsewhere
+        ? `<button class="btn btn-full" id="btn-resume-reading" style="margin-bottom:12px">${esc(resumeLabel)}</button>`
+        : ''
+    }
+  `;
 
   const heartBarHtml = `
     <div class="card">
@@ -1606,10 +1712,18 @@ function renderToday(container) {
   });
 
   document.getElementById('btn-open-reading')?.addEventListener('click', () => {
-    const parsed = parseVerseCode(day.startVerseCode);
-    state.user.readerBookNo = parsed.bookNo;
-    state.user.readerChapter = parsed.chapter;
-    saveUserState();
+    if (!isReaderInsideDayRange(day)) {
+      const parsed = parseVerseCode(day.startVerseCode);
+      state.user.readerBookNo = parsed.bookNo;
+      state.user.readerChapter = parsed.chapter;
+      resetReaderScroll(parsed.bookNo, parsed.chapter);
+      saveUserState();
+    }
+    state.tab = 2;
+    render();
+  });
+
+  document.getElementById('btn-resume-reading')?.addEventListener('click', () => {
     state.tab = 2;
     render();
   });
@@ -1790,16 +1904,18 @@ async function renderBibleReader(container, opts = {}) {
     .join('');
 
   const bgmOn = !!state.user.ttsBgmEnabled;
-  const rateLabel = `${getTtsRate().toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
+  const rateLabel = formatTtsRateLabel(getTtsRate());
   container.innerHTML = `
-    <div class="row-between" style="margin-bottom:8px">
-      <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${getLang() === 'ko' ? `${chapter}장` : getLang() === 'ja' ? `${chapter}章` : chapter} ▾</button>
-      <div class="row-wrap">
-        <button class="btn btn-sm" id="btn-prev-ch">‹</button>
-        <button class="btn btn-sm" id="btn-next-ch">›</button>
-        <button class="btn btn-sm" id="btn-tts-rate" title="${tr('낭독 속도 변경', 'Change TTS Speed', 'Velocidad TTS', '朗読速度')}">${rateLabel}</button>
-        <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm-reader" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵' : '🔇'}</button>
-        <button class="btn btn-sm" id="btn-tts-ch">${state.speaking ? '⏹' : '🔊'}</button>
+    <div class="reader-sticky-bar">
+      <div class="row-between">
+        <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${getLang() === 'ko' ? `${chapter}장` : getLang() === 'ja' ? `${chapter}章` : chapter} ▾</button>
+        <div class="row-wrap">
+          <button class="btn btn-sm" id="btn-prev-ch">‹</button>
+          <button class="btn btn-sm" id="btn-next-ch">›</button>
+          <button class="btn btn-sm" id="btn-tts-rate" title="${tr('낭독 속도 변경', 'Change TTS Speed', 'Velocidad TTS', '朗読速度')}">${rateLabel}</button>
+          <button class="btn btn-sm ${bgmOn ? 'bgm-on' : ''}" id="btn-toggle-bgm-reader" title="${tr('피아노 배경음악 ON/OFF', 'Toggle Piano BGM')}">${bgmOn ? '🎵' : '🔇'}</button>
+          <button class="btn btn-sm" id="btn-tts-ch">${state.speaking ? '⏹' : '🔊'}</button>
+        </div>
       </div>
     </div>
     <div class="row-wrap" style="margin-bottom:10px">${versionChips}</div>
@@ -1809,18 +1925,11 @@ async function renderBibleReader(container, opts = {}) {
   document.getElementById('btn-pick-book').onclick = () => showBookPicker(books, book);
   document.getElementById('btn-prev-ch').onclick = () => moveChapter(-1, books);
   document.getElementById('btn-next-ch').onclick = () => moveChapter(1, books);
-  document.getElementById('btn-toggle-bgm-reader').onclick = toggleBgm;
-  document.getElementById('btn-tts-rate').onclick = () => {
-    const steps = [0.8, 0.95, 1.1, 1.25, 1.4];
-    const cur = getTtsRate();
-    const next = steps.find((s) => s > cur + 0.02) || steps[0];
-    state.user.ttsRate = next;
-    saveUserState();
-    const lbl = `${next.toFixed(2).replace(/\.00$/, '.0').replace(/0$/, '')}x`;
-    const btn = document.getElementById('btn-tts-rate');
-    if (btn) btn.textContent = lbl;
-    showToast(tr(`낭독 속도: ${lbl}`, `TTS Speed: ${lbl}`, `Velocidad: ${lbl}`, `朗読速度: ${lbl}`));
+  document.getElementById('btn-toggle-bgm-reader').onclick = () => {
+    toggleBgm();
+    updateMiniTtsBar();
   };
+  document.getElementById('btn-tts-rate').onclick = cycleTtsRate;
   container.querySelectorAll('[data-vid]').forEach((btn) => {
     btn.onclick = () => {
       const vid = btn.dataset.vid;
@@ -1894,6 +2003,7 @@ async function renderBibleReader(container, opts = {}) {
         if (state.user.ttsAutoNext !== false && nextTarget && state.tab === 2) {
           state.user.readerBookNo = nextTarget.bookNo;
           state.user.readerChapter = nextTarget.chapter;
+          resetReaderScroll(nextTarget.bookNo, nextTarget.chapter);
           saveUserState();
           scrollToTop();
           // Keep audio session alive and auto-start next chapter TTS.
@@ -1909,7 +2019,7 @@ async function renderBibleReader(container, opts = {}) {
   document.getElementById('btn-tts-ch').onclick = () => {
     if (state.speaking) {
       stopSpeech();
-      render();
+      updateMiniTtsBar();
       return;
     }
     startChapterTts(false);
@@ -1961,6 +2071,12 @@ async function renderBibleReader(container, opts = {}) {
 
   if (opts.autoStartTts && state.tab === 2) {
     startChapterTts(true);
+  } else {
+    const curKey = `${book.bookNo}:${chapter}`;
+    if (state.user.readerScrollKey === curKey && Number(state.user.readerScrollY) > 0) {
+      const targetY = Number(state.user.readerScrollY);
+      requestAnimationFrame(() => window.scrollTo(0, targetY));
+    }
   }
 }
 
@@ -1986,6 +2102,7 @@ function moveChapter(delta, books) {
   }
   state.user.readerBookNo = bno;
   state.user.readerChapter = ch;
+  resetReaderScroll(bno, ch);
   saveUserState();
   scrollToTop();
   render();
@@ -2029,6 +2146,7 @@ function showBookPicker(books, currentBook) {
       b.onclick = () => {
         state.user.readerBookNo = selectedBook.bookNo;
         state.user.readerChapter = Number(b.dataset.pch);
+        resetReaderScroll(selectedBook.bookNo, Number(b.dataset.pch));
         saveUserState();
         closeModal();
         scrollToTop();
@@ -2529,6 +2647,7 @@ function render() {
   else if (state.tab === 1) renderPlan(container);
   else if (state.tab === 2) renderBibleReader(container);
   else renderLibrary(container);
+  updateMiniTtsBar();
 }
 
 async function bootstrap() {
@@ -2555,6 +2674,30 @@ async function bootstrap() {
       requestWakeLock();
     }
   });
+
+  document.getElementById('mini-tts-stop')?.addEventListener('click', () => {
+    stopSpeech();
+    updateMiniTtsBar();
+  });
+  document.getElementById('mini-tts-rate')?.addEventListener('click', cycleTtsRate);
+  document.getElementById('mini-tts-bgm')?.addEventListener('click', () => {
+    toggleBgm();
+    updateMiniTtsBar();
+  });
+
+  // Throttled scroll position persistence for Bible Reader tab.
+  let readerScrollTimer = null;
+  window.addEventListener('scroll', () => {
+    if (state.tab !== 2) return;
+    if (!document.querySelector('#verses-box .verse-card')) return;
+    if (readerScrollTimer) clearTimeout(readerScrollTimer);
+    readerScrollTimer = setTimeout(() => {
+      if (state.tab !== 2) return;
+      state.user.readerScrollKey = `${state.user.readerBookNo}:${state.user.readerChapter}`;
+      state.user.readerScrollY = Math.round(window.scrollY || 0);
+      saveUserState();
+    }, 250);
+  }, { passive: true });
 
   document.getElementById('modal-backdrop').addEventListener('click', (e) => {
     if (e.target.id === 'modal-backdrop') closeModal();
