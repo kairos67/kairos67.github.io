@@ -493,6 +493,8 @@ const state = {
   speechToken: 0,
   speechPauseTimer: null,
   wakeLockSentinel: null,
+  readerHistory: [],
+  pendingTargetVerse: null,
   notice: null,
   noticeDismissed: false,
   user: loadUserState(),
@@ -535,6 +537,7 @@ function loadUserState() {
     readerChapter: 1,
     readerScrollY: 0,
     readerScrollKey: '',
+    readerPins: [],
     activeVersions: initVersions,
     hasCustomVersions: false,
     progress: {}, // key: `${roundNo}:${daySeq}` -> { done, ans1..4, memo }
@@ -677,6 +680,126 @@ function updateMediaSession(title) {
 function resetReaderScroll(bookNo, chapter) {
   state.user.readerScrollY = 0;
   state.user.readerScrollKey = `${bookNo}:${chapter}`;
+}
+
+function pushReaderHistory() {
+  const entry = {
+    bookNo: Number(state.user.readerBookNo),
+    chapter: Number(state.user.readerChapter),
+    scrollY: Math.round(window.scrollY || 0),
+  };
+  const last = state.readerHistory[state.readerHistory.length - 1];
+  if (last && last.bookNo === entry.bookNo && last.chapter === entry.chapter) {
+    last.scrollY = entry.scrollY;
+    return;
+  }
+  state.readerHistory.push(entry);
+  if (state.readerHistory.length > 15) state.readerHistory.shift();
+}
+
+function jumpToReader(bookNo, chapter, verseNo = null, opts = {}) {
+  const bNo = Number(bookNo);
+  const ch = Number(chapter);
+  if (!opts.skipHistory && (bNo !== Number(state.user.readerBookNo) || ch !== Number(state.user.readerChapter))) {
+    pushReaderHistory();
+  }
+  state.user.readerBookNo = bNo;
+  state.user.readerChapter = ch;
+  if (opts.restoreScrollY != null) {
+    state.user.readerScrollKey = `${bNo}:${ch}`;
+    state.user.readerScrollY = Math.max(0, Number(opts.restoreScrollY) || 0);
+  } else {
+    resetReaderScroll(bNo, ch);
+  }
+  state.pendingTargetVerse = verseNo != null ? Number(verseNo) : null;
+  saveUserState();
+  state.tab = 2;
+  render();
+}
+
+function popReaderHistory() {
+  if (!state.readerHistory.length) return;
+  const prev = state.readerHistory.pop();
+  jumpToReader(prev.bookNo, prev.chapter, null, { skipHistory: true, restoreScrollY: prev.scrollY });
+}
+
+function toggleCurrentPin() {
+  const pins = Array.isArray(state.user.readerPins) ? [...state.user.readerPins] : [];
+  const bNo = Number(state.user.readerBookNo);
+  const ch = Number(state.user.readerChapter);
+  const idx = pins.findIndex((p) => Number(p.bookNo) === bNo && Number(p.chapter) === ch);
+  if (idx >= 0) {
+    pins.splice(idx, 1);
+    showToast(tr('📌 책갈피가 해제되었습니다.', '📌 Pin removed.', '📌 Marcador quitado.', '📌 ピンを外しました。'));
+  } else {
+    pins.push({ bookNo: bNo, chapter: ch });
+    if (pins.length > 6) pins.shift();
+    showToast(tr('📌 설교 책갈피에 고정되었습니다.', '📌 Pinned for quick switching.', '📌 Fijado para acceso rápido.', '📌 ピン留めしました。'));
+  }
+  state.user.readerPins = pins;
+  saveUserState();
+  render();
+}
+
+const KO_BOOK_ABBR = {
+  창: 1, 출: 2, 레: 3, 민: 4, 신: 5, 수: 6, 삿: 7, 룻: 8, 삼상: 9, 삼하: 10,
+  왕상: 11, 왕하: 12, 대상: 13, 대하: 14, 스: 15, 느: 16, 에: 17, 욥: 18, 시: 19, 잠: 20,
+  전: 21, 아: 22, 사: 23, 렘: 24, 애: 25, 겔: 26, 단: 27, 호: 28, 욜: 29, 암: 30,
+  옵: 31, 욘: 32, 미: 33, 나: 34, 합: 35, 습: 36, 학: 37, 슥: 38, 말: 39,
+  마: 40, 막: 41, 눅: 42, 요: 43, 행: 44, 롬: 45, 고전: 46, 고후: 47, 갈: 48, 엡: 49,
+  빌: 50, 골: 51, 살전: 52, 살후: 53, 딤전: 54, 딤후: 55, 딛: 56, 몬: 57, 히: 58, 약: 59,
+  벧전: 60, 벧후: 61, 요일: 62, 요이: 63, 요삼: 64, 유: 65, 계: 66,
+};
+
+const EN_BOOK_ALIAS = {
+  gen: 1, exod: 2, ex: 2, lev: 3, num: 4, deut: 5, dt: 5, josh: 6, judg: 7, ruth: 8,
+  '1sam': 9, '2sam': 10, '1kgs': 11, '2kgs': 12, '1chr': 13, '2chr': 14, ezra: 15, neh: 16,
+  esth: 17, job: 18, ps: 19, psa: 19, psalm: 19, psalms: 19, prov: 20, pr: 20, eccl: 21,
+  song: 22, isa: 23, jer: 24, lam: 25, ezek: 26, dan: 27, hos: 28, joel: 29, amos: 30,
+  obad: 31, jonah: 32, mic: 33, nah: 34, hab: 35, zeph: 36, hag: 37, zech: 38, mal: 39,
+  matt: 40, mt: 40, mark: 41, mk: 41, luke: 42, lk: 42, john: 43, jn: 43, acts: 44,
+  rom: 45, '1cor': 46, '2cor': 47, gal: 48, eph: 49, phil: 50, php: 51, col: 51,
+  '1thess': 52, '2thess': 53, '1tim': 54, '2tim': 55, titus: 56, tit: 56, phlm: 57,
+  heb: 58, jas: 59, jam: 59, '1pet': 60, '2pet': 61, '1john': 62, '2john': 63, '3john': 64,
+  jude: 65, rev: 66,
+};
+
+function parseBibleRefs(text, books) {
+  if (!text || !Array.isArray(books) || !books.length) return [];
+  const bookMap = new Map(books.map((b) => [Number(b.bookNo), b]));
+  const aliasMap = new Map();
+  for (const b of books) {
+    if (b.nameKo) aliasMap.set(b.nameKo.replace(/\s+/g, '').toLowerCase(), Number(b.bookNo));
+    if (b.nameEn) aliasMap.set(b.nameEn.replace(/\s+/g, '').toLowerCase(), Number(b.bookNo));
+  }
+  for (const [k, v] of Object.entries(KO_BOOK_ABBR)) aliasMap.set(k, v);
+  for (const [k, v] of Object.entries(EN_BOOK_ALIAS)) aliasMap.set(k, v);
+  // Ensure Philippians alias maps correctly (50) and not Colossians (51).
+  aliasMap.set('php', 50);
+
+  const keys = [...aliasMap.keys()].sort((a, b) => b.length - a.length);
+  const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const pattern = new RegExp(
+    `(?:^|[\\s(\\[,;/·])((?:[1-3]\\s*)?(?:${keys.map(escRe).join('|')}))\\s*(\\d{1,3})(?:\\s*(?::|장\\s*)(\\d{1,3})\\s*절?|\\s*장)`,
+    'gi',
+  );
+  const results = [];
+  const seen = new Set();
+  let m;
+  while ((m = pattern.exec(text)) !== null) {
+    const rawAlias = m[1].replace(/\s+/g, '').toLowerCase();
+    const bookNo = aliasMap.get(rawAlias);
+    if (!bookNo) continue;
+    const book = bookMap.get(bookNo);
+    const ch = Number(m[2]);
+    const v = m[3] != null ? Number(m[3]) : null;
+    if (!book || ch < 1 || ch > book.chapterCount) continue;
+    const key = `${bookNo}:${ch}:${v ?? 0}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    results.push({ bookNo, chapter: ch, verse: v, label: `${bookName(book)} ${ch}${v != null ? `:${v}` : getLang() === 'ko' ? '장' : ''}` });
+  }
+  return results;
 }
 
 function formatTtsRateLabel(rate) {
@@ -1905,11 +2028,36 @@ async function renderBibleReader(container, opts = {}) {
 
   const bgmOn = !!state.user.ttsBgmEnabled;
   const rateLabel = formatTtsRateLabel(getTtsRate());
+  const pins = Array.isArray(state.user.readerPins) ? state.user.readerPins : [];
+  const isPinned = pins.some((p) => Number(p.bookNo) === Number(book.bookNo) && Number(p.chapter) === Number(chapter));
+  const lastHist = state.readerHistory.length ? state.readerHistory[state.readerHistory.length - 1] : null;
+  const lastHistBook = lastHist ? books.find((b) => Number(b.bookNo) === Number(lastHist.bookNo)) : null;
+  const chUnit = (c) => (getLang() === 'ko' ? `${c}장` : getLang() === 'ja' ? `${c}章` : `${c}`);
+  const navStripHtml =
+    lastHist || pins.length > 0
+      ? `<div class="reader-nav-strip">
+          ${
+            lastHist && lastHistBook
+              ? `<button class="chip back-chip" id="btn-reader-back">↩ ${esc(bookName(lastHistBook))} ${chUnit(lastHist.chapter)}</button>`
+              : ''
+          }
+          ${pins
+            .map((p, idx) => {
+              const pb = books.find((b) => Number(b.bookNo) === Number(p.bookNo));
+              if (!pb) return '';
+              const activePin = Number(p.bookNo) === Number(book.bookNo) && Number(p.chapter) === Number(chapter);
+              return `<button class="chip pin-chip ${activePin ? 'active' : ''}" data-pin-idx="${idx}">📌 ${esc(bookName(pb))} ${chUnit(p.chapter)}<span class="pin-remove" data-pin-del="${idx}" aria-label="remove">×</span></button>`;
+            })
+            .join('')}
+        </div>`
+      : '';
+
   container.innerHTML = `
     <div class="reader-sticky-bar">
       <div class="row-between">
-        <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${getLang() === 'ko' ? `${chapter}장` : getLang() === 'ja' ? `${chapter}章` : chapter} ▾</button>
+        <button class="chip selected" id="btn-pick-book">${esc(bookName(book))} ${chUnit(chapter)} ▾</button>
         <div class="row-wrap">
+          <button class="btn btn-sm ${isPinned ? 'bgm-on' : ''}" id="btn-pin-ch" title="${tr('설교 책갈피 고정/해제', 'Pin/Unpin Chapter', 'Fijar capítulo', 'ピン留め')}">📌</button>
           <button class="btn btn-sm" id="btn-prev-ch">‹</button>
           <button class="btn btn-sm" id="btn-next-ch">›</button>
           <button class="btn btn-sm" id="btn-tts-rate" title="${tr('낭독 속도 변경', 'Change TTS Speed', 'Velocidad TTS', '朗読速度')}">${rateLabel}</button>
@@ -1918,11 +2066,30 @@ async function renderBibleReader(container, opts = {}) {
         </div>
       </div>
     </div>
-    <div class="row-wrap" style="margin-bottom:10px">${versionChips}</div>
+    <div class="row-wrap" style="margin-bottom:8px">${versionChips}</div>
+    ${navStripHtml}
     <div id="verses-box"><div class="loading-box">${tr('본문을 불러오는 중...', 'Loading chapter...')}</div></div>
   `;
 
   document.getElementById('btn-pick-book').onclick = () => showBookPicker(books, book);
+  document.getElementById('btn-pin-ch').onclick = toggleCurrentPin;
+  document.getElementById('btn-reader-back')?.addEventListener('click', popReaderHistory);
+  container.querySelectorAll('[data-pin-del]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const idx = Number(el.dataset.pinDel);
+      state.user.readerPins = (state.user.readerPins || []).filter((_, i) => i !== idx);
+      saveUserState();
+      render();
+    });
+  });
+  container.querySelectorAll('[data-pin-idx]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = (state.user.readerPins || [])[Number(btn.dataset.pinIdx)];
+      if (!p) return;
+      jumpToReader(p.bookNo, p.chapter);
+    });
+  });
   document.getElementById('btn-prev-ch').onclick = () => moveChapter(-1, books);
   document.getElementById('btn-next-ch').onclick = () => moveChapter(1, books);
   document.getElementById('btn-toggle-bgm-reader').onclick = () => {
@@ -2050,14 +2217,34 @@ async function renderBibleReader(container, opts = {}) {
         })
         .join('');
       const noteHtml = hl && hl.note ? `<div class="muted" style="font-weight:600">📝 ${esc(hl.note)}</div>` : '';
+      const memoRefs = hl && hl.note ? parseBibleRefs(hl.note, books) : [];
+      const memoRefsHtml = memoRefs.length
+        ? `<div class="memo-ref-links">${memoRefs
+            .map(
+              (r) =>
+                `<button type="button" class="memo-ref-chip" data-ref-book="${r.bookNo}" data-ref-ch="${r.chapter}" data-ref-v="${r.verse ?? ''}">🔗 ${esc(r.label)}</button>`,
+            )
+            .join('')}</div>`
+        : '';
       return `
         <div class="verse-card" ${bgStyle} data-vcode="${verseCode}" data-vno="${vNo}">
           <div class="verse-no">${chapter}:${vNo}</div>
           ${textsHtml}
           ${noteHtml}
+          ${memoRefsHtml}
         </div>`;
     })
     .join('');
+
+  versesBox.querySelectorAll('.memo-ref-chip').forEach((chip) => {
+    chip.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const bNo = Number(chip.dataset.refBook);
+      const ch = Number(chip.dataset.refCh);
+      const vNo = chip.dataset.refV ? Number(chip.dataset.refV) : null;
+      jumpToReader(bNo, ch, vNo);
+    });
+  });
 
   versesBox.querySelectorAll('[data-vcode]').forEach((card) => {
     card.addEventListener('click', () => {
@@ -2071,6 +2258,19 @@ async function renderBibleReader(container, opts = {}) {
 
   if (opts.autoStartTts && state.tab === 2) {
     startChapterTts(true);
+  } else if (state.pendingTargetVerse != null) {
+    const targetV = state.pendingTargetVerse;
+    state.pendingTargetVerse = null;
+    requestAnimationFrame(() => {
+      const targetCard = versesBox.querySelector(`.verse-card[data-vno="${targetV}"]`);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        targetCard.style.outline = '2px solid var(--primary)';
+        setTimeout(() => {
+          targetCard.style.outline = '';
+        }, 1800);
+      }
+    });
   } else {
     const curKey = `${book.bookNo}:${chapter}`;
     if (state.user.readerScrollKey === curKey && Number(state.user.readerScrollY) > 0) {
@@ -2110,9 +2310,11 @@ function moveChapter(delta, books) {
 
 function showBookPicker(books, currentBook) {
   let selectedBook = currentBook;
+  let selectedTestament = currentBook.testament === 'NT' ? 'NT' : 'OT';
   const renderPicker = () => {
     const ot = books.filter((b) => b.testament === 'OT');
     const nt = books.filter((b) => b.testament === 'NT');
+    const shownBooks = selectedTestament === 'NT' ? nt : ot;
     const chBtns = Array.from({ length: selectedBook.chapterCount }, (_, i) => i + 1)
       .map((c) => `<button class="chip ${c === state.user.readerChapter && selectedBook.bookNo === currentBook.bookNo ? 'selected' : ''}" data-pch="${c}">${c}</button>`)
       .join('');
@@ -2122,19 +2324,28 @@ function showBookPicker(books, currentBook) {
         ${getConfessions().map((c, i) => `<button class="chip" data-pconf="${i}">${esc(c.key)}</button>`).join('')}
       </div>
       <div class="card-title">${tr(`성경 권 선택 (${bookName(selectedBook)})`, `Select Book (${bookName(selectedBook)})`, `Libro (${bookName(selectedBook)})`, `巻を選択 (${bookName(selectedBook)})`)}</div>
-      <div class="muted" style="margin-bottom:4px">${tr('구약', 'Old Testament', 'Antiguo Testamento', '旧約聖書')}</div>
-      <div class="row-wrap" style="margin-bottom:10px">
-        ${ot.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
+      <div class="testament-tabs">
+        <button type="button" class="chip ${selectedTestament === 'OT' ? 'selected' : ''}" data-pt="OT" style="text-align:center">${tr(`구약 (${ot.length})`, `Old Testament (${ot.length})`, `Antiguo Testamento (${ot.length})`, `旧約聖書 (${ot.length})`)}</button>
+        <button type="button" class="chip ${selectedTestament === 'NT' ? 'selected' : ''}" data-pt="NT" style="text-align:center">${tr(`신약 (${nt.length})`, `New Testament (${nt.length})`, `Nuevo Testamento (${nt.length})`, `新約聖書 (${nt.length})`)}</button>
       </div>
-      <div class="muted" style="margin-bottom:4px">${tr('신약', 'New Testament', 'Nuevo Testamento', '新約聖書')}</div>
       <div class="row-wrap" style="margin-bottom:12px">
-        ${nt.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
+        ${shownBooks.map((b) => `<button class="chip ${b.bookNo === selectedBook.bookNo ? 'selected' : ''}" data-pbno="${b.bookNo}">${esc(bookName(b))}</button>`).join('')}
       </div>
       <div class="card-title">${tr(`${bookName(selectedBook)} 장 선택`, `${bookName(selectedBook)} Chapters`, `Capítulos (${bookName(selectedBook)})`, `${bookName(selectedBook)} 章を選択`)}</div>
       <div class="row-wrap">${chBtns}</div>
     `);
     document.querySelectorAll('[data-pconf]').forEach((b) => {
       b.onclick = () => showConfessionSheet(Number(b.dataset.pconf));
+    });
+    document.querySelectorAll('[data-pt]').forEach((b) => {
+      b.onclick = () => {
+        selectedTestament = b.dataset.pt;
+        const list = selectedTestament === 'NT' ? nt : ot;
+        if (selectedBook.testament !== selectedTestament && list.length) {
+          selectedBook = list[0];
+        }
+        renderPicker();
+      };
     });
     document.querySelectorAll('[data-pbno]').forEach((b) => {
       b.onclick = () => {
@@ -2144,13 +2355,9 @@ function showBookPicker(books, currentBook) {
     });
     document.querySelectorAll('[data-pch]').forEach((b) => {
       b.onclick = () => {
-        state.user.readerBookNo = selectedBook.bookNo;
-        state.user.readerChapter = Number(b.dataset.pch);
-        resetReaderScroll(selectedBook.bookNo, Number(b.dataset.pch));
-        saveUserState();
+        const ch = Number(b.dataset.pch);
         closeModal();
-        scrollToTop();
-        render();
+        jumpToReader(selectedBook.bookNo, ch);
       };
     });
   };
@@ -2253,11 +2460,8 @@ async function openVerseSheet(book, chapter, vNo, verseCode, text) {
   document.querySelectorAll('[data-jump]').forEach((btn) => {
     btn.onclick = () => {
       const p = parseVerseCode(Number(btn.dataset.jump));
-      state.user.readerBookNo = p.bookNo;
-      state.user.readerChapter = p.chapter;
-      saveUserState();
       closeModal();
-      render();
+      jumpToReader(p.bookNo, p.chapter, p.verse);
     };
   });
 }
