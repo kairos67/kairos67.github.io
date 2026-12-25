@@ -779,8 +779,9 @@ function parseBibleRefs(text, books) {
 
   const keys = [...aliasMap.keys()].sort((a, b) => b.length - a.length);
   const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const keyToPat = (k) => (/^[1-3]/.test(k) && k.length > 1 ? `${k[0]}\\s*${escRe(k.slice(1))}` : escRe(k));
   const pattern = new RegExp(
-    `(?:^|[\\s(\\[,;/·])((?:[1-3]\\s*)?(?:${keys.map(escRe).join('|')}))\\s*(\\d{1,3})(?:\\s*(?::|장\\s*)(\\d{1,3})\\s*절?|\\s*장)`,
+    `(?:^|[\\s(\\[,;/·])(${keys.map(keyToPat).join('|')})\\s*(\\d{1,3})(?:\\s*(?::|장\\s*)(\\d{1,3})\\s*절?|\\s*장)`,
     'gi',
   );
   const results = [];
